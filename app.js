@@ -6,6 +6,7 @@ const REMEMBER_KEY = "littleAudioArchiveUnlocked";
 const gate = document.getElementById("gate");
 const archive = document.getElementById("archive");
 const form = document.getElementById("password-form");
+const logoutButton = document.getElementById("logout-button");
 const passwordInput = document.getElementById("password");
 const passwordError = document.getElementById("password-error");
 const recordingsContainer = document.getElementById("recordings");
@@ -16,14 +17,28 @@ function showArchive() {
   loadRecordings();
 }
 
+function logout() {
+  localStorage.removeItem(REMEMBER_KEY);
+
+  archive.classList.add("hidden");
+  gate.classList.remove("hidden");
+
+  passwordInput.value = "";
+  passwordError.textContent = "";
+}
+
+logoutButton.addEventListener("click", logout);
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  const enteredPassword = passwordInput.value;
+
   if (enteredPassword.trim().toLowerCase() === ARCHIVE_PASSWORD.trim().toLowerCase()) {
     localStorage.setItem(REMEMBER_KEY, "yes");
     passwordError.textContent = "";
     showArchive();
   } else {
-    passwordError.textContent = "That password doesn't look quite right. Try again.";
+    passwordError.textContent = "Hint: Cortis - 'Day to night, ride, we're on a _______";
     passwordInput.select();
   }
 });
