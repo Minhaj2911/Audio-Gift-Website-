@@ -1,6 +1,6 @@
 // Change this to your chosen password before publishing.
 // This is a friendly entry screen, not real security: the password is visible in the site files.
-const ARCHIVE_PASSWORD = "change-this-password";
+const ARCHIVE_PASSWORD = "joyride";
 const REMEMBER_KEY = "littleAudioArchiveUnlocked";
 
 const gate = document.getElementById("gate");
@@ -18,7 +18,7 @@ function showArchive() {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (passwordInput.value === ARCHIVE_PASSWORD) {
+  if (enteredPassword.trim().toLowerCase() === ARCHIVE_PASSWORD.trim().toLowerCase()) {
     localStorage.setItem(REMEMBER_KEY, "yes");
     passwordError.textContent = "";
     showArchive();
