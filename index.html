@@ -34,6 +34,14 @@
         <h1 id="archive-title">A little audio archive</h1>
         <p class="intro">Take your time. Listen whenever you like.</p>
       </header>
+      <section class="intro-section" aria-labelledby="intro-heading">
+        <h2 id="intro-heading" class="section-heading">A note before you listen</h2>
+        <div id="intro-recording"></div>
+      </section>
+      <div class="download-all">
+        <button id="download-all-button" type="button" disabled>Download all voice notes <span aria-hidden="true">↓</span></button>
+        <p id="download-all-status" class="download-status" role="status" aria-live="polite"></p>
+      </div>
       <div id="recordings" class="recordings" aria-live="polite"></div>
       <button id="logout-button" class="logout-button" type="button">
         Log out

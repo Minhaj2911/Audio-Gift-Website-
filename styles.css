@@ -219,6 +219,45 @@ button span {
   margin-bottom: 0;
 }
 
+.intro-section {
+  margin: 0 0 18px;
+}
+
+.section-heading {
+  margin: 0 0 10px;
+  color: var(--burgundy-dark);
+  font: 600 20px "Playfair Display", Georgia, serif;
+}
+
+.intro-placeholder {
+  border: 1px dashed var(--border);
+  background: rgba(255, 253, 251, 0.55);
+}
+
+.download-all {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+
+.download-all button {
+  width: min(100%, 360px);
+}
+
+.download-all button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.download-status {
+  min-height: 18px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: center;
+}
+
 /* ------------------------------
    Recording cards
 ------------------------------ */
