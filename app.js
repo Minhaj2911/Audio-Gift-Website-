@@ -9,7 +9,10 @@ const form = document.getElementById("password-form");
 const logoutButton = document.getElementById("logout-button");
 const passwordInput = document.getElementById("password");
 const passwordError = document.getElementById("password-error");
+const introContainer = document.getElementById("intro-recording");
 const recordingsContainer = document.getElementById("recordings");
+const downloadAllButton = document.getElementById("download-all-button");
+const downloadAllStatus = document.getElementById("download-all-status");
 
 function showArchive() {
   gate.classList.add("hidden");
@@ -43,58 +46,213 @@ form.addEventListener("submit", (event) => {
   }
 });
 
+function createRecordingCard(item, index, isIntro = false) {
+  const card = document.createElement("article");
+  card.className = isIntro ? "recording intro-card" : "recording";
+
+  const top = document.createElement("div");
+  top.className = "recording-top";
+
+  if (!isIntro) {
+    const number = document.createElement("div");
+    number.className = "number";
+    number.textContent = String(index + 1).padStart(2, "0");
+    top.append(number);
+  }
+
+  const details = document.createElement("div");
+  const title = document.createElement("h2");
+  title.textContent = item.title || (isIntro ? "A note before you listen" : `Recording ${index + 1}`);
+  details.append(title);
+  if (item.description) {
+    const description = document.createElement("p");
+    description.textContent = item.description;
+    details.append(description);
+  }
+  top.append(details);
+
+  const player = document.createElement("audio");
+  player.controls = true;
+  player.preload = "metadata";
+  player.src = item.file;
+
+  const downloadRow = document.createElement("div");
+  downloadRow.className = "download-row";
+  const download = document.createElement("a");
+  download.href = item.file;
+  download.download = getAudioFilename(item.file);
+  download.textContent = isIntro ? "Download intro ↓" : "Download recording ↓";
+  downloadRow.append(download);
+
+  card.append(top, player, downloadRow);
+  return card;
+}
+
+function getAudioFilename(filePath) {
+  const url = new URL(filePath, document.baseURI);
+  const encodedName = url.pathname.split("/").pop() || "voice-note.mp3";
+  try {
+    return decodeURIComponent(encodedName);
+  } catch {
+    return encodedName;
+  }
+}
+
 async function loadRecordings() {
   try {
     const response = await fetch("recordings.json");
     if (!response.ok) throw new Error("Could not load recordings list");
-    const recordings = await response.json();
-    recordingsContainer.replaceChildren();
+    const data = await response.json();
+    const intro = Array.isArray(data) ? null : data.intro;
+    const recordings = Array.isArray(data) ? data : (data.recordings || []);
 
-    if (!recordings.length) {
-      recordingsContainer.innerHTML = '<div class="empty">Your recordings will appear here soon.</div>';
-      return;
+    introContainer.replaceChildren();
+    if (intro && intro.file) {
+      introContainer.append(createRecordingCard(intro, 0, true));
+    } else {
+      const emptyIntro = document.createElement("div");
+      emptyIntro.className = "empty intro-placeholder";
+      emptyIntro.textContent = "A little introduction will appear here soon.";
+      introContainer.append(emptyIntro);
     }
 
-    recordings.forEach((item, index) => {
-      const card = document.createElement("article");
-      card.className = "recording";
+    recordingsContainer.replaceChildren();
+    if (!recordings.length) {
+      recordingsContainer.innerHTML = '<div class="empty">Your recordings will appear here soon.</div>';
+    } else {
+      recordings.forEach((item, index) => {
+        recordingsContainer.append(createRecordingCard(item, index));
+      });
+    }
 
-      const top = document.createElement("div");
-      top.className = "recording-top";
-      const number = document.createElement("div");
-      number.className = "number";
-      number.textContent = String(index + 1).padStart(2, "0");
-      const details = document.createElement("div");
-      const title = document.createElement("h2");
-      title.textContent = item.title || `Recording ${index + 1}`;
-      details.append(title);
-      if (item.description) {
-        const description = document.createElement("p");
-        description.textContent = item.description;
-        details.append(description);
-      }
-      top.append(number, details);
-
-      const player = document.createElement("audio");
-      player.controls = true;
-      player.preload = "metadata";
-      player.src = item.file;
-
-      const downloadRow = document.createElement("div");
-      downloadRow.className = "download-row";
-      const download = document.createElement("a");
-      download.href = item.file;
-      download.download = "";
-      download.textContent = "Download recording ↓";
-      downloadRow.append(download);
-
-      card.append(top, player, downloadRow);
-      recordingsContainer.append(card);
-    });
+    downloadAllButton.disabled = !intro?.file && recordings.length === 0;
   } catch (error) {
+    introContainer.replaceChildren();
     recordingsContainer.innerHTML = '<div class="empty">The recordings list could not be loaded. Please check the site files.</div>';
+    downloadAllButton.disabled = true;
   }
 }
+
+function createCrc32Table() {
+  return Array.from({ length: 256 }, (_, value) => {
+    let crc = value;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc & 1) ? (0xedb88320 ^ (crc >>> 1)) : (crc >>> 1);
+    }
+    return crc >>> 0;
+  });
+}
+
+const CRC32_TABLE = createCrc32Table();
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc = CRC32_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function makeZip(files) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+
+  for (const file of files) {
+    const name = encoder.encode(file.name);
+    const data = file.bytes;
+    const checksum = crc32(data);
+    const now = new Date();
+    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+    const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const local = new Uint8Array(30 + name.length);
+    const localView = new DataView(local.buffer);
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(6, 0x0800, true);
+    localView.setUint16(8, 0, true);
+    localView.setUint16(10, dosTime, true);
+    localView.setUint16(12, dosDate, true);
+    localView.setUint32(14, checksum, true);
+    localView.setUint32(18, data.length, true);
+    localView.setUint32(22, data.length, true);
+    localView.setUint16(26, name.length, true);
+    local.set(name, 30);
+    localParts.push(local, data);
+
+    const central = new Uint8Array(46 + name.length);
+    const centralView = new DataView(central.buffer);
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(8, 0x0800, true);
+    centralView.setUint16(10, 0, true);
+    centralView.setUint16(12, dosTime, true);
+    centralView.setUint16(14, dosDate, true);
+    centralView.setUint32(16, checksum, true);
+    centralView.setUint32(20, data.length, true);
+    centralView.setUint32(24, data.length, true);
+    centralView.setUint16(28, name.length, true);
+    centralView.setUint32(42, localOffset, true);
+    central.set(name, 46);
+    centralParts.push(central);
+
+    localOffset += local.length + data.length;
+  }
+
+  const centralSize = centralParts.reduce((total, part) => total + part.length, 0);
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(8, files.length, true);
+  endView.setUint16(10, files.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, localOffset, true);
+
+  return new Blob([...localParts, ...centralParts, end], { type: "application/zip" });
+}
+
+async function downloadAllRecordings() {
+  downloadAllButton.disabled = true;
+  downloadAllStatus.textContent = "Preparing your downloads…";
+
+  try {
+    const response = await fetch("recordings.json");
+    if (!response.ok) throw new Error("Could not load recordings list");
+    const data = await response.json();
+    const entries = [];
+    if (!Array.isArray(data) && data.intro?.file) entries.push(data.intro);
+    entries.push(...(Array.isArray(data) ? data : (data.recordings || [])));
+
+    const files = await Promise.all(entries.map(async (entry) => {
+      const audioResponse = await fetch(entry.file);
+      if (!audioResponse.ok) throw new Error(`Could not download ${getAudioFilename(entry.file)}`);
+      return {
+        name: getAudioFilename(entry.file),
+        bytes: new Uint8Array(await audioResponse.arrayBuffer()),
+      };
+    }));
+
+    if (!files.length) throw new Error("There are no voice notes to download yet.");
+    const zip = makeZip(files);
+    const downloadUrl = URL.createObjectURL(zip);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = "all-voice-notes.zip";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
+    downloadAllStatus.textContent = "Your voice notes are ready to save.";
+  } catch (error) {
+    downloadAllStatus.textContent = "The voice notes could not be bundled. Please try again.";
+  } finally {
+    downloadAllButton.disabled = false;
+  }
+}
+
+downloadAllButton.addEventListener("click", downloadAllRecordings);
 
 if (localStorage.getItem(REMEMBER_KEY) === "yes") {
   showArchive();

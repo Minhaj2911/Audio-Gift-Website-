@@ -21,19 +21,26 @@ Put your MP3 files in the `audio` folder. For example:
 - `audio/recording-01.mp3`
 - `audio/recording-02.mp3`
 
-Then edit `recordings.json` to match the filenames and titles. Example:
+To add the welcome message that appears above the archive, place it at `audio/intro.mp3` and set the `intro` entry in `recordings.json`. Then list the other voice notes under `recordings`. Example:
 
 ```json
-[
-  {
-    "title": "A title for the first recording",
-    "description": "A short optional note.",
-    "file": "audio/recording-01.mp3"
-  }
-]
+{
+  "intro": {
+    "title": "A note before you listen",
+    "description": "A little introduction before the voice notes.",
+    "file": "audio/intro.mp3"
+  },
+  "recordings": [
+    {
+      "title": "A title for the first recording",
+      "description": "A short optional note.",
+      "file": "audio/recording-01.mp3"
+    }
+  ]
+}
 ```
 
-The filenames in `recordings.json` must match the files in the `audio` folder exactly. MP3 is recommended for broad phone/browser compatibility.
+The filenames in `recordings.json` must match the files in the `audio` folder exactly. MP3 is recommended for broad phone/browser compatibility. The **Download all voice notes** button bundles the intro and recordings into one ZIP file; each audio file keeps its original filename inside the ZIP.
 
 ## 3. Publish with GitHub Pages
 
