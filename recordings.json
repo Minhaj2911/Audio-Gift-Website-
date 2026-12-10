@@ -1,0 +1,12 @@
+[
+  {
+    "title": "A first little recording",
+    "description": "Replace this with your own title and description.",
+    "file": "audio/recording-01.mp3"
+  },
+  {
+    "title": "Another one for you",
+    "description": "",
+    "file": "audio/recording-02.mp3"
+  }
+]

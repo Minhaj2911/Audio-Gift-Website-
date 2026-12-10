@@ -1,0 +1,1 @@
+Put your MP3 recordings in this folder, then update recordings.json to match their filenames.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <meta name="description" content="A little collection of recordings, kept in one place.">
+  <title>A Little Audio Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page-shell">
+    <section id="gate" class="gate-card" aria-labelledby="gate-title">
+      <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
+      <div class="flower" aria-hidden="true">✳</div>
+      <h1 id="gate-title">A little audio archive</h1>
+      <p class="intro">A few things I wanted to share with you.<br>Come on in.</p>
+      <form id="password-form">
+        <label class="sr-only" for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter the password" autocomplete="current-password" required>
+        <button type="submit">Unlock the archive <span aria-hidden="true">→</span></button>
+        <p id="password-error" class="error" role="alert" aria-live="polite"></p>
+      </form>
+      <p class="tiny-note">Just for you ♡</p>
+    </section>
+
+    <section id="archive" class="archive hidden" aria-labelledby="archive-title">
+      <header class="archive-header">
+        <div class="eyebrow">A COLLECTION, JUST FOR YOU</div>
+        <div class="flower small" aria-hidden="true">✳</div>
+        <h1 id="archive-title">A little audio archive</h1>
+        <p class="intro">Take your time. Listen whenever you like.</p>
+      </header>
+      <div id="recordings" class="recordings" aria-live="polite"></div>
+      <footer>Made with a little care <span aria-hidden="true">♡</span></footer>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

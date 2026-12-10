@@ -1,0 +1,56 @@
+# A Little Audio Archive
+
+A simple, mobile-friendly audio collection designed for free GitHub Pages hosting.
+
+## 1. Personalise the password
+
+Open `app.js` and change:
+
+```js
+const ARCHIVE_PASSWORD = "change-this-password";
+```
+
+Choose your own password. The site remembers a successful entry in that browser using local storage. If someone clears their browser data or uses another browser/device, they will need to enter it again.
+
+**Important:** This is a friendly password screen, not real security. The password is included in the website code and the audio files are publicly accessible to anyone with their direct links. Do not use it for private or confidential recordings.
+
+## 2. Add your audio files
+
+Put your MP3 files in the `audio` folder. For example:
+
+- `audio/recording-01.mp3`
+- `audio/recording-02.mp3`
+
+Then edit `recordings.json` to match the filenames and titles. Example:
+
+```json
+[
+  {
+    "title": "A title for the first recording",
+    "description": "A short optional note.",
+    "file": "audio/recording-01.mp3"
+  }
+]
+```
+
+The filenames in `recordings.json` must match the files in the `audio` folder exactly. MP3 is recommended for broad phone/browser compatibility.
+
+## 3. Publish with GitHub Pages
+
+1. Sign in to GitHub and create a new repository. A name such as `little-audio-archive` is fine.
+2. Choose **Public** for the repository (GitHub Pages on the free plan requires a public repository).
+3. Upload the contents of this project into the repository. Upload `index.html`, `styles.css`, `app.js`, `recordings.json`, and the `audio` folder — not the ZIP file itself.
+4. In the repository, open **Settings → Pages**.
+5. Under **Build and deployment**, choose **Deploy from a branch**.
+6. Select **main** and **/(root)**, then Save.
+7. Wait a minute or two. GitHub will show your published website address in the Pages section.
+
+## 4. Make the QR code
+
+Once the website is published, copy its full `https://...github.io/...` address. Use that address to create your QR code. Test it on your phone before sharing it.
+
+## Notes
+
+- This is a static website: no server, paid hosting, Cloudflare account, or visitor account is needed.
+- GitHub Pages is best suited to modest-sized sites. Check the combined size of your audio files before uploading; GitHub Pages has a 1 GB published-site limit and a recommended 1 GB repository limit.
+- Keep the folder structure intact when uploading.
