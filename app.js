@@ -116,6 +116,58 @@ function getAudioMimeType(filePath) {
   return mimeTypes[extension] || "";
 }
 
+function getRecordingDate(filePath) {
+  const url = new URL(filePath, document.baseURI);
+  let audioPath = url.pathname;
+  try {
+    audioPath = decodeURIComponent(audioPath);
+  } catch {
+    // Keep the URL path if it contains malformed percent-encoding.
+  }
+
+  const match = audioPath.match(/(?:^|\/)(\d{4})[-_/]?(\d{2})[-_/]?(\d{2})(?=[^0-9]|$)/);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    return null;
+  }
+  return date;
+}
+
+function groupRecordingsByMonth(recordings) {
+  const groups = new Map();
+
+  recordings.forEach((item, index) => {
+    const date = getRecordingDate(item.file);
+    const key = date ? date.toISOString().slice(0, 7) : "other";
+    if (!groups.has(key)) {
+      groups.set(key, {
+        date: date ? new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)) : null,
+        title: date
+          ? new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(date)
+          : "Other recordings",
+        items: [],
+      });
+    }
+    groups.get(key).items.push({ item, index, date });
+  });
+
+  return [...groups.values()]
+    .sort((a, b) => {
+      if (!a.date) return 1;
+      if (!b.date) return -1;
+      return a.date - b.date;
+    })
+    .map((group) => ({
+      ...group,
+      items: group.items.sort((a, b) => (a.date && b.date ? a.date - b.date : 0) || a.index - b.index),
+    }));
+}
+
 async function loadRecordings() {
   try {
     const response = await fetch("recordings.json");
@@ -138,8 +190,22 @@ async function loadRecordings() {
     if (!recordings.length) {
       recordingsContainer.innerHTML = '<div class="empty">Your recordings will appear here soon.</div>';
     } else {
-      recordings.forEach((item, index) => {
-        recordingsContainer.append(createRecordingCard(item, index));
+      groupRecordingsByMonth(recordings).forEach((group) => {
+        const section = document.createElement("section");
+        section.className = "recording-month";
+
+        const heading = document.createElement("h2");
+        heading.className = "month-heading";
+        heading.textContent = group.title;
+
+        const list = document.createElement("div");
+        list.className = "recording-list";
+        group.items.forEach(({ item, index }) => {
+          list.append(createRecordingCard(item, index));
+        });
+
+        section.append(heading, list);
+        recordingsContainer.append(section);
       });
     }
 

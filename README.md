@@ -42,6 +42,8 @@ To add the welcome message that appears above the archive, place it at `audio/in
 
 The filenames in `recordings.json` must match the files in the `audio` folder exactly, including the extension. MP3 and M4A audio are supported; M4A playback depends on the phone or browser supporting the codec inside the file (AAC is widely supported). The **Download all voice notes** button bundles the intro and recordings into one ZIP file; each audio file keeps its original filename and extension inside the ZIP.
 
+Voice note filenames that begin with a date, such as `2026-12-10.m4a`, are grouped under a month and year heading and sorted by date. Names in `YYYY-MM-DD`, `YYYY_MM_DD`, `YYYYMMDD`, or `YYYY/MM/DD` form are recognized. Recordings without a date go under **Other recordings**.
+
 ## 3. Publish with GitHub Pages
 
 1. Sign in to GitHub and create a new repository. A name such as `little-audio-archive` is fine.

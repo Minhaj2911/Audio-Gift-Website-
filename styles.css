@@ -264,6 +264,22 @@ button span {
 
 .recordings {
   display: grid;
+  gap: 24px;
+}
+
+.recording-month {
+  display: grid;
+  gap: 12px;
+}
+
+.month-heading {
+  margin: 0;
+  color: var(--burgundy-dark);
+  font: 600 24px "Playfair Display", Georgia, serif;
+}
+
+.recording-list {
+  display: grid;
   gap: 14px;
 }
 
