@@ -74,7 +74,11 @@ function createRecordingCard(item, index, isIntro = false) {
   const player = document.createElement("audio");
   player.controls = true;
   player.preload = "metadata";
-  player.src = item.file;
+  const source = document.createElement("source");
+  source.src = item.file;
+  const mimeType = getAudioMimeType(item.file);
+  if (mimeType) source.type = mimeType;
+  player.append(source);
 
   const downloadRow = document.createElement("div");
   downloadRow.className = "download-row";
@@ -96,6 +100,20 @@ function getAudioFilename(filePath) {
   } catch {
     return encodedName;
   }
+}
+
+function getAudioMimeType(filePath) {
+  const extension = getAudioFilename(filePath).split(".").pop().toLowerCase();
+  const mimeTypes = {
+    m4a: "audio/mp4",
+    mp4: "audio/mp4",
+    mp3: "audio/mpeg",
+    wav: "audio/wav",
+    ogg: "audio/ogg",
+    oga: "audio/ogg",
+    webm: "audio/webm",
+  };
+  return mimeTypes[extension] || "";
 }
 
 async function loadRecordings() {

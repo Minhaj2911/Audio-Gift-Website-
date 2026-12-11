@@ -40,7 +40,7 @@ To add the welcome message that appears above the archive, place it at `audio/in
 }
 ```
 
-The filenames in `recordings.json` must match the files in the `audio` folder exactly. MP3 is recommended for broad phone/browser compatibility. The **Download all voice notes** button bundles the intro and recordings into one ZIP file; each audio file keeps its original filename inside the ZIP.
+The filenames in `recordings.json` must match the files in the `audio` folder exactly, including the extension. MP3 and M4A audio are supported; M4A playback depends on the phone or browser supporting the codec inside the file (AAC is widely supported). The **Download all voice notes** button bundles the intro and recordings into one ZIP file; each audio file keeps its original filename and extension inside the ZIP.
 
 ## 3. Publish with GitHub Pages
 
