@@ -11,6 +11,7 @@ const passwordInput = document.getElementById("password");
 const passwordError = document.getElementById("password-error");
 const introContainer = document.getElementById("intro-recording");
 const recordingsContainer = document.getElementById("recordings");
+const collapseAllButton = document.getElementById("collapse-all-button");
 const downloadAllButton = document.getElementById("download-all-button");
 const downloadAllStatus = document.getElementById("download-all-status");
 
@@ -169,6 +170,22 @@ function groupRecordingsByMonth(recordings) {
     }));
 }
 
+function updateCollapseAllButton() {
+  const hasExpandedGroup = [...recordingsContainer.querySelectorAll(".month-toggle")]
+    .some((toggle) => toggle.getAttribute("aria-expanded") === "true");
+  collapseAllButton.disabled = !hasExpandedGroup;
+}
+
+collapseAllButton.addEventListener("click", () => {
+  recordingsContainer.querySelectorAll('.month-toggle[aria-expanded="true"]').forEach((toggle) => {
+    toggle.setAttribute("aria-expanded", "false");
+    const month = toggle.closest(".recording-month");
+    const list = month?.querySelector(".recording-list");
+    if (list) list.hidden = true;
+  });
+  updateCollapseAllButton();
+});
+
 async function loadRecordings() {
   try {
     const response = await fetch("recordings.json");
@@ -227,6 +244,7 @@ async function loadRecordings() {
           const expanded = toggle.getAttribute("aria-expanded") === "true";
           toggle.setAttribute("aria-expanded", String(!expanded));
           list.hidden = expanded;
+          updateCollapseAllButton();
         });
         heading.append(toggle);
 
@@ -235,10 +253,12 @@ async function loadRecordings() {
       });
     }
 
+    updateCollapseAllButton();
     downloadAllButton.disabled = !intro?.file && recordings.length === 0;
   } catch (error) {
     introContainer.replaceChildren();
     recordingsContainer.innerHTML = '<div class="empty">The recordings list could not be loaded. Please check the site files.</div>';
+    collapseAllButton.disabled = true;
     downloadAllButton.disabled = true;
   }
 }

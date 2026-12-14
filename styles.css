@@ -271,12 +271,44 @@ button span {
   gap: 24px;
 }
 
-.recordings-heading {
+.recordings-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 24px 8px 14px;
+}
+
+.recordings-heading {
+  margin: 0;
   color: var(--burgundy-dark);
   font: 600 clamp(26px, 5vw, 32px) / 1.15 "Playfair Display", Georgia, serif;
   letter-spacing: -0.03em;
   text-align: left;
+}
+
+.collapse-all-button {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  color: var(--burgundy);
+  background: transparent;
+  font: 600 12px "DM Sans", sans-serif;
+  white-space: nowrap;
+}
+
+.collapse-all-button:hover {
+  background: rgba(201, 149, 161, 0.12);
+  transform: none;
+}
+
+.collapse-all-button:active {
+  transform: none;
+}
+
+.collapse-all-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .recording-month {
