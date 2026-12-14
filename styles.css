@@ -61,10 +61,6 @@
   position: relative;
 }
 
-body:has(#gate.hidden) .theme-control {
-  display: none;
-}
-
 body {
   position: relative;
   isolation: isolate;
@@ -135,26 +131,37 @@ footer,
   padding: 54px 0 38px;
 }
 
-.theme-control {
+.appearance-controls {
   position: absolute;
   z-index: 5;
-  top: 10px;
+  top: 0;
   left: 0;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
 }
 
-.theme-toggle-label {
+.theme-control,
+.animation-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.appearance-control-label {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
   transition: color 0.55s ease;
 }
 
+body:has(#gate.hidden) .appearance-control-label {
+  display: none;
+}
+
 .theme-toggle {
   position: relative;
-  width: 74px;
+  width: 66px;
   height: 38px;
   padding: 0;
   overflow: hidden;
@@ -187,17 +194,17 @@ footer,
 }
 
 .theme-toggle-sun {
-  left: 7px;
+  left: 5px;
 }
 
 .theme-toggle-moon {
-  right: 7px;
+  right: 5px;
 }
 
 .theme-toggle-thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -224,7 +231,7 @@ footer,
 }
 
 .theme-toggle[aria-checked="true"] .theme-toggle-thumb {
-  transform: translateX(36px);
+  transform: translateX(32px);
 }
 
 .theme-toggle[aria-checked="true"] .theme-thumb-sun {
@@ -235,6 +242,118 @@ footer,
 .theme-toggle[aria-checked="true"] .theme-thumb-moon {
   opacity: 1;
   transform: scale(1);
+}
+
+.animation-toggle {
+  position: relative;
+  width: 66px;
+  height: 36px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--surface);
+  transition: background-color 0.45s ease, border-color 0.45s ease;
+}
+
+.animation-toggle:hover,
+.animation-toggle:active {
+  background: var(--surface);
+  transform: none;
+}
+
+.animation-toggle span {
+  padding-left: 0;
+}
+
+.animation-toggle-track-label {
+  position: absolute;
+  top: 50%;
+  width: 23px;
+  color: var(--text-secondary);
+  font-size: 8px;
+  font-weight: 600;
+  text-align: center;
+  transform: translateY(-50%);
+  transition: opacity 0.2s ease;
+}
+
+.animation-toggle-off {
+  left: 3px;
+}
+
+.animation-toggle-on {
+  right: 3px;
+  opacity: 0;
+}
+
+.animation-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--button-foreground);
+  background: var(--button-background);
+  font-size: 12px;
+  line-height: 1;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease, color 0.45s ease;
+  will-change: transform;
+}
+
+.animation-thumb-on,
+.animation-thumb-off {
+  grid-area: 1 / 1;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.animation-thumb-off {
+  opacity: 0;
+  transform: scale(0.65);
+}
+
+.animation-toggle[aria-checked="true"] .animation-toggle-thumb {
+  transform: translateX(30px);
+}
+
+.animation-toggle[aria-checked="true"] .animation-toggle-off {
+  opacity: 0;
+}
+
+.animation-toggle[aria-checked="true"] .animation-toggle-on {
+  opacity: 1;
+}
+
+.animation-toggle[aria-checked="true"] .animation-thumb-on {
+  opacity: 1;
+}
+
+.animation-toggle[aria-checked="true"] .animation-thumb-off {
+  opacity: 0;
+  transform: scale(0.65);
+}
+
+.animation-toggle[aria-checked="false"] .animation-thumb-on {
+  opacity: 0;
+  transform: scale(0.65);
+}
+
+.animation-toggle[aria-checked="false"] .animation-thumb-off {
+  opacity: 1;
+  transform: scale(1);
+}
+
+:root[data-animations="off"] *,
+:root[data-animations="off"] *::before,
+:root[data-animations="off"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* ------------------------------
@@ -359,15 +478,6 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 button span {
   padding-left: 7px;
 }
@@ -400,7 +510,7 @@ button span {
 ------------------------------ */
 
 .archive {
-  padding: 18px 0;
+  padding: 40px 0 18px;
 }
 
 .archive-header {
