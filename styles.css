@@ -61,26 +61,72 @@
   position: relative;
 }
 
+body:has(#gate.hidden) .theme-control {
+  display: none;
+}
+
 body {
+  position: relative;
+  isolation: isolate;
   margin: 0;
   min-height: 100vh;
   color: var(--text-primary);
-
-  background:
-    radial-gradient(
-      ellipse at 15% 10%,
-      var(--background-glow-one),
-      transparent 35%
-    ),
-    radial-gradient(
-      ellipse at 90% 85%,
-      var(--background-glow-two),
-      transparent 32%
-    ),
-    var(--background);
+  background: var(--background);
 
   font-family: "DM Sans", sans-serif;
-  transition: background 0.25s ease, color 0.25s ease;
+  transition: background 0.65s ease, color 0.55s ease;
+}
+
+body::before,
+body::after {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  transition: opacity 0.65s ease;
+}
+
+body::before {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(169, 111, 126, 0.12), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, rgba(201, 149, 161, 0.16), transparent 32%);
+  opacity: 1;
+}
+
+body::after {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(211, 155, 170, 0.08), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, rgba(211, 155, 170, 0.1), transparent 32%);
+  opacity: 0;
+}
+
+:root[data-theme="dark"] body::before {
+  opacity: 0;
+}
+
+:root[data-theme="dark"] body::after {
+  opacity: 1;
+}
+
+body,
+.gate-card,
+.recording,
+.month-toggle,
+.intro-placeholder,
+.empty,
+input,
+footer,
+.download-row a,
+.recordings-heading,
+.month-title,
+.month-count,
+.recording-date,
+.flower,
+.eyebrow {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 0.55s;
+  transition-timing-function: ease;
 }
 
 .page-shell {
@@ -89,11 +135,25 @@ body {
   padding: 54px 0 38px;
 }
 
-.theme-toggle {
+.theme-control {
   position: absolute;
   z-index: 5;
   top: 10px;
   left: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.theme-toggle-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: color 0.55s ease;
+}
+
+.theme-toggle {
+  position: relative;
   width: 74px;
   height: 38px;
   padding: 0;
@@ -102,7 +162,7 @@ body {
   border-radius: 999px;
   color: var(--burgundy);
   background: var(--surface);
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
 }
 
 .theme-toggle:hover,
@@ -148,7 +208,8 @@ body {
   color: var(--button-foreground);
   background: var(--button-background);
   font: 16px/1 "DM Sans", sans-serif;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease, color 0.45s ease, box-shadow 0.45s ease;
+  will-change: transform;
 }
 
 .theme-thumb-sun,
