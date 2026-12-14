@@ -13,14 +13,17 @@
 </head>
 <body>
   <main class="page-shell">
-    <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark theme">
-      <span class="theme-toggle-track-icon theme-toggle-sun" aria-hidden="true">☀</span>
-      <span class="theme-toggle-track-icon theme-toggle-moon" aria-hidden="true">☾</span>
-      <span class="theme-toggle-thumb" aria-hidden="true">
-        <span class="theme-thumb-sun">☀</span>
-        <span class="theme-thumb-moon">☾</span>
-      </span>
-    </button>
+    <div class="theme-control">
+      <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark theme">
+        <span class="theme-toggle-track-icon theme-toggle-sun" aria-hidden="true">☀</span>
+        <span class="theme-toggle-track-icon theme-toggle-moon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-thumb" aria-hidden="true">
+          <span class="theme-thumb-sun">☀</span>
+          <span class="theme-thumb-moon">☾</span>
+        </span>
+      </button>
+      <span class="theme-toggle-label">Light / dark</span>
+    </div>
     <section id="gate" class="gate-card" aria-labelledby="gate-title">
       <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
       <div class="flower" aria-hidden="true">✳</div>
