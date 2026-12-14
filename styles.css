@@ -242,7 +242,7 @@ button span {
   display: grid;
   justify-items: center;
   gap: 8px;
-  margin: 30px 0 0;
+  margin: 22px 0 0;
 }
 
 .download-all button {
@@ -272,11 +272,11 @@ button span {
 }
 
 .recordings-heading {
-  margin: 26px 8px 18px;
+  margin: 24px 8px 14px;
   color: var(--burgundy-dark);
-  font: 600 clamp(30px, 6vw, 38px) / 1.15 "Playfair Display", Georgia, serif;
+  font: 600 clamp(26px, 5vw, 32px) / 1.15 "Playfair Display", Georgia, serif;
   letter-spacing: -0.03em;
-  text-align: center;
+  text-align: left;
 }
 
 .recording-month {
@@ -445,7 +445,7 @@ audio {
 ------------------------------ */
 
 footer {
-  padding: 34px 0 8px;
+  padding: 20px 0 8px;
 
   text-align: center;
 
