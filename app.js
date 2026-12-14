@@ -3,9 +3,11 @@
 const ARCHIVE_PASSWORD = "joyride";
 const REMEMBER_KEY = "littleAudioArchiveUnlocked";
 const THEME_KEY = "littleAudioArchiveTheme";
+const ANIMATIONS_KEY = "littleAudioArchiveAnimations";
 
 const gate = document.getElementById("gate");
 const themeToggle = document.getElementById("theme-toggle");
+const animationToggle = document.getElementById("animation-toggle");
 const archive = document.getElementById("archive");
 const form = document.getElementById("password-form");
 const logoutButton = document.getElementById("logout-button");
@@ -34,6 +36,30 @@ try {
   // Keep the light theme if this browser blocks local storage.
 }
 setTheme(savedTheme);
+
+function setAnimationsEnabled(enabled) {
+  document.documentElement.dataset.animations = enabled ? "on" : "off";
+  animationToggle.setAttribute("aria-checked", String(enabled));
+  animationToggle.setAttribute("aria-label", enabled ? "Turn animations off" : "Turn animations on");
+}
+
+let savedAnimationsEnabled = true;
+try {
+  savedAnimationsEnabled = localStorage.getItem(ANIMATIONS_KEY) !== "off";
+} catch {
+  // Keep animations enabled if this browser blocks local storage.
+}
+setAnimationsEnabled(savedAnimationsEnabled);
+
+animationToggle.addEventListener("click", () => {
+  const enabled = animationToggle.getAttribute("aria-checked") !== "true";
+  setAnimationsEnabled(enabled);
+  try {
+    localStorage.setItem(ANIMATIONS_KEY, enabled ? "on" : "off");
+  } catch {
+    // The selection still applies for this page view if storage is unavailable.
+  }
+});
 
 themeToggle.addEventListener("click", () => {
   const nextTheme = themeToggle.getAttribute("aria-checked") === "true" ? "light" : "dark";
