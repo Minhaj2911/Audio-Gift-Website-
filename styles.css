@@ -211,8 +211,18 @@ button span {
 }
 
 .archive-header {
+  position: relative;
   text-align: center;
   padding: 18px 12px 30px;
+}
+
+.logout-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 12px;
 }
 
 .archive-header .intro {
@@ -221,12 +231,6 @@ button span {
 
 .intro-section {
   margin: 0 0 18px;
-}
-
-.section-heading {
-  margin: 0 0 10px;
-  color: var(--burgundy-dark);
-  font: 600 20px "Playfair Display", Georgia, serif;
 }
 
 .intro-placeholder {
@@ -270,6 +274,11 @@ button span {
 .recording-month {
   display: grid;
   gap: 12px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255, 253, 251, 0.68);
+  box-shadow: 0 8px 24px rgba(72, 43, 53, 0.035);
 }
 
 .month-heading {
