@@ -274,13 +274,57 @@ button span {
 
 .month-heading {
   margin: 0;
+}
+
+.month-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
   color: var(--burgundy-dark);
+  background: transparent;
+  text-align: left;
+}
+
+.month-toggle:hover {
+  background: rgba(201, 149, 161, 0.12);
+  transform: none;
+}
+
+.month-toggle:active {
+  transform: none;
+}
+
+.month-title {
   font: 600 24px "Playfair Display", Georgia, serif;
+}
+
+.month-count {
+  margin-left: auto;
+  color: var(--text-secondary);
+  font: 500 12px "DM Sans", sans-serif;
+}
+
+.month-chevron {
+  width: 16px;
+  color: var(--burgundy);
+  font: 24px/1 "DM Sans", sans-serif;
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.month-toggle[aria-expanded="true"] .month-chevron {
+  transform: rotate(90deg);
 }
 
 .recording-list {
   display: grid;
   gap: 14px;
+}
+
+.recording-list[hidden] {
+  display: none;
 }
 
 .recording {

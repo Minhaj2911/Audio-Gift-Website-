@@ -146,6 +146,7 @@ function groupRecordingsByMonth(recordings) {
     const key = date ? date.toISOString().slice(0, 7) : "other";
     if (!groups.has(key)) {
       groups.set(key, {
+        key,
         date: date ? new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)) : null,
         title: date
           ? new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(date)
@@ -196,13 +197,38 @@ async function loadRecordings() {
 
         const heading = document.createElement("h2");
         heading.className = "month-heading";
-        heading.textContent = group.title;
-
         const list = document.createElement("div");
         list.className = "recording-list";
+        list.id = `recordings-${group.key}`;
+        list.hidden = true;
         group.items.forEach(({ item, index }) => {
           list.append(createRecordingCard(item, index));
         });
+
+        const toggle = document.createElement("button");
+        toggle.className = "month-toggle";
+        toggle.type = "button";
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-controls", list.id);
+
+        const title = document.createElement("span");
+        title.className = "month-title";
+        title.textContent = group.title;
+        const count = document.createElement("span");
+        count.className = "month-count";
+        count.textContent = `${group.items.length} ${group.items.length === 1 ? "voice note" : "voice notes"}`;
+        const chevron = document.createElement("span");
+        chevron.className = "month-chevron";
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.textContent = "›";
+
+        toggle.append(title, count, chevron);
+        toggle.addEventListener("click", () => {
+          const expanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!expanded));
+          list.hidden = expanded;
+        });
+        heading.append(toggle);
 
         section.append(heading, list);
         recordingsContainer.append(section);
