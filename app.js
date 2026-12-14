@@ -47,19 +47,15 @@ form.addEventListener("submit", (event) => {
   }
 });
 
-function createRecordingCard(item, index, isIntro = false) {
+function createRecordingCard(item, index, isIntro = false, recordedDate = null) {
   const card = document.createElement("article");
   card.className = isIntro ? "recording intro-card" : "recording";
 
+  const content = document.createElement("div");
+  content.className = "recording-content";
+
   const top = document.createElement("div");
   top.className = "recording-top";
-
-  if (!isIntro) {
-    const number = document.createElement("div");
-    number.className = "number";
-    number.textContent = String(index + 1).padStart(2, "0");
-    top.append(number);
-  }
 
   const details = document.createElement("div");
   const title = document.createElement("h2");
@@ -89,7 +85,25 @@ function createRecordingCard(item, index, isIntro = false) {
   download.textContent = isIntro ? "Download intro ↓" : "Download recording ↓";
   downloadRow.append(download);
 
-  card.append(top, player, downloadRow);
+  content.append(top, player, downloadRow);
+
+  if (isIntro) {
+    card.append(content);
+  } else {
+    const date = document.createElement("time");
+    date.className = "recording-date";
+    if (recordedDate) {
+      date.dateTime = recordedDate.toISOString().slice(0, 10);
+      date.textContent = new Intl.DateTimeFormat("en-GB", {
+        day: "2-digit",
+        month: "short",
+        timeZone: "UTC",
+      }).format(recordedDate);
+    } else {
+      date.textContent = "Undated";
+    }
+    card.append(date, content);
+  }
   return card;
 }
 
@@ -218,8 +232,8 @@ async function loadRecordings() {
         list.className = "recording-list";
         list.id = `recordings-${group.key}`;
         list.hidden = true;
-        group.items.forEach(({ item, index }) => {
-          list.append(createRecordingCard(item, index));
+        group.items.forEach(({ item, index, date }) => {
+          list.append(createRecordingCard(item, index, false, date));
         });
 
         const toggle = document.createElement("button");

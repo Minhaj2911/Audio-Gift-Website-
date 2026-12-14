@@ -313,12 +313,6 @@ button span {
 
 .recording-month {
   display: grid;
-  gap: 12px;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  background: rgba(255, 253, 251, 0.68);
-  box-shadow: 0 8px 24px rgba(72, 43, 53, 0.035);
 }
 
 .month-heading {
@@ -330,9 +324,11 @@ button span {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
   color: var(--burgundy-dark);
-  background: transparent;
+  background: rgba(255, 253, 251, 0.9);
   text-align: left;
 }
 
@@ -369,11 +365,54 @@ button span {
 
 .recording-list {
   display: grid;
-  gap: 14px;
+  gap: 0;
+  margin: 14px 0 0 18px;
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--border);
 }
 
 .recording-list[hidden] {
   display: none;
+}
+
+.recording-list .recording {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.recording-list .recording:last-child {
+  padding-bottom: 2px;
+}
+
+.recording-list .recording::before {
+  position: absolute;
+  top: 5px;
+  left: -26px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--burgundy);
+  content: "";
+}
+
+.recording-date {
+  padding-top: 3px;
+  color: var(--burgundy);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recording-content {
+  min-width: 0;
 }
 
 .recording {
@@ -526,5 +565,11 @@ footer span {
 
   .recording {
     padding: 18px 16px 15px;
+  }
+
+  .recording-list .recording {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 9px;
+    padding: 0 0 18px;
   }
 }
