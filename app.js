@@ -2,8 +2,10 @@
 // This is a friendly entry screen, not real security: the password is visible in the site files.
 const ARCHIVE_PASSWORD = "joyride";
 const REMEMBER_KEY = "littleAudioArchiveUnlocked";
+const THEME_KEY = "littleAudioArchiveTheme";
 
 const gate = document.getElementById("gate");
+const themeToggle = document.getElementById("theme-toggle");
 const archive = document.getElementById("archive");
 const form = document.getElementById("password-form");
 const logoutButton = document.getElementById("logout-button");
@@ -14,6 +16,34 @@ const recordingsContainer = document.getElementById("recordings");
 const collapseAllButton = document.getElementById("collapse-all-button");
 const downloadAllButton = document.getElementById("download-all-button");
 const downloadAllStatus = document.getElementById("download-all-status");
+
+function setTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  themeToggle.setAttribute("aria-checked", String(isDark));
+  themeToggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = isDark ? "#211d1e" : "#f6f1ed";
+}
+
+let savedTheme = "light";
+try {
+  savedTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+} catch {
+  // Keep the light theme if this browser blocks local storage.
+}
+setTheme(savedTheme);
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = themeToggle.getAttribute("aria-checked") === "true" ? "light" : "dark";
+  setTheme(nextTheme);
+  try {
+    localStorage.setItem(THEME_KEY, nextTheme);
+  } catch {
+    // The selection still applies for this page view if storage is unavailable.
+  }
+});
 
 function showArchive() {
   gate.classList.add("hidden");
@@ -401,3 +431,4 @@ downloadAllButton.addEventListener("click", downloadAllRecordings);
 if (localStorage.getItem(REMEMBER_KEY) === "yes") {
   showArchive();
 }
+
