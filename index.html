@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f3eb">
+  <meta name="theme-color" content="#f6f1ed">
   <meta name="description" content="A little collection of recordings, kept in one place.">
   <title>A Little Audio Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,14 @@
 </head>
 <body>
   <main class="page-shell">
+    <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark theme">
+      <span class="theme-toggle-track-icon theme-toggle-sun" aria-hidden="true">☀</span>
+      <span class="theme-toggle-track-icon theme-toggle-moon" aria-hidden="true">☾</span>
+      <span class="theme-toggle-thumb" aria-hidden="true">
+        <span class="theme-thumb-sun">☀</span>
+        <span class="theme-thumb-moon">☾</span>
+      </span>
+    </button>
     <section id="gate" class="gate-card" aria-labelledby="gate-title">
       <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
       <div class="flower" aria-hidden="true">✳</div>
@@ -53,3 +61,4 @@
   <script src="app.js"></script>
 </body>
 </html>
+
