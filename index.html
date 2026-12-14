@@ -13,16 +13,29 @@
 </head>
 <body>
   <main class="page-shell">
-    <div class="theme-control">
-      <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark theme">
-        <span class="theme-toggle-track-icon theme-toggle-sun" aria-hidden="true">☀</span>
-        <span class="theme-toggle-track-icon theme-toggle-moon" aria-hidden="true">☾</span>
-        <span class="theme-toggle-thumb" aria-hidden="true">
-          <span class="theme-thumb-sun">☀</span>
-          <span class="theme-thumb-moon">☾</span>
-        </span>
-      </button>
-      <span class="theme-toggle-label">Light / dark</span>
+    <div class="appearance-controls">
+      <div class="theme-control">
+        <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark theme">
+          <span class="theme-toggle-track-icon theme-toggle-sun" aria-hidden="true">☀</span>
+          <span class="theme-toggle-track-icon theme-toggle-moon" aria-hidden="true">☾</span>
+          <span class="theme-toggle-thumb" aria-hidden="true">
+            <span class="theme-thumb-sun">☀</span>
+            <span class="theme-thumb-moon">☾</span>
+          </span>
+        </button>
+        <span class="appearance-control-label">Light / dark</span>
+      </div>
+      <div class="animation-control">
+        <button id="animation-toggle" class="animation-toggle" type="button" role="switch" aria-checked="true" aria-label="Turn animations off">
+          <span class="animation-toggle-track-label animation-toggle-off" aria-hidden="true">OFF</span>
+          <span class="animation-toggle-track-label animation-toggle-on" aria-hidden="true">ON</span>
+          <span class="animation-toggle-thumb" aria-hidden="true">
+            <span class="animation-thumb-on">✦</span>
+            <span class="animation-thumb-off">—</span>
+          </span>
+        </button>
+        <span class="appearance-control-label">Animations</span>
+      </div>
     </div>
     <section id="gate" class="gate-card" aria-labelledby="gate-title">
       <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
