@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261215">
 </head>
 <body>
   <main class="page-shell">
@@ -45,9 +45,10 @@
       <div class="flower" aria-hidden="true">✳</div>
       <h1 id="gate-title">A little audio archive</h1>
       <p class="intro">A few things I wanted to share with you.</p>
+      <p id="login-guidance" class="login-guidance">Enter the password to open your archive.</p>
       <form id="password-form">
-        <label class="sr-only" for="password">Password</label>
-        <input id="password" type="text" placeholder="Enter the password" autocomplete="current-password" required>
+        <label class="password-label" for="password">Password</label>
+        <input id="password" type="text" aria-describedby="login-guidance" autocomplete="current-password" required>
         <button type="submit">Unlock the archive <span aria-hidden="true">→</span></button>
         <p id="password-error" class="error" role="alert" aria-live="polite"></p>
       </form>
@@ -68,6 +69,7 @@
         <h2 class="recordings-heading">Enjoy the yap</h2>
         <button id="collapse-all-button" class="collapse-all-button" type="button" disabled>Collapse all</button>
       </div>
+      <p class="recordings-instruction">Choose a month to open its voice notes.</p>
       <div id="recordings" class="recordings" aria-live="polite"></div>
       <div class="download-all">
         <button id="download-all-button" type="button" disabled><span id="download-all-label">Download all voice notes</span><span id="download-all-icon" aria-hidden="true">↓</span></button>
@@ -75,6 +77,7 @@
       </div>
     </section>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261215"></script>
 </body>
 </html>
+

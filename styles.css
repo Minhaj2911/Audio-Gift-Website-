@@ -57,10 +57,6 @@
   box-sizing: border-box;
 }
 
-.page-shell {
-  position: relative;
-}
-
 body {
   position: relative;
   isolation: isolate;
@@ -70,7 +66,7 @@ body {
   background: var(--background);
 
   font-family: "DM Sans", sans-serif;
-  transition: background 0.65s ease, color 0.55s ease;
+  transition: background-color 0.55s ease, color 0.55s ease;
 }
 
 body::before,
@@ -85,15 +81,15 @@ body::after {
 
 body::before {
   background:
-    radial-gradient(ellipse at 15% 10%, rgba(169, 111, 126, 0.12), transparent 35%),
-    radial-gradient(ellipse at 90% 85%, rgba(201, 149, 161, 0.16), transparent 32%);
+    radial-gradient(ellipse at 15% 10%, var(--background-glow-one), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, var(--background-glow-two), transparent 32%);
   opacity: 1;
 }
 
 body::after {
   background:
-    radial-gradient(ellipse at 15% 10%, rgba(211, 155, 170, 0.08), transparent 35%),
-    radial-gradient(ellipse at 90% 85%, rgba(211, 155, 170, 0.1), transparent 32%);
+    radial-gradient(ellipse at 15% 10%, var(--background-glow-one), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, var(--background-glow-two), transparent 32%);
   opacity: 0;
 }
 
@@ -105,7 +101,6 @@ body::after {
   opacity: 1;
 }
 
-body,
 .gate-card,
 .recording,
 .month-toggle,
@@ -119,25 +114,14 @@ input,
 .recording-date,
 .flower,
 .eyebrow {
-  transition-property: background-color, border-color, color, box-shadow;
-  transition-duration: 0.55s;
-  transition-timing-function: ease;
+  transition: background-color 0.55s ease, border-color 0.55s ease, color 0.55s ease, box-shadow 0.55s ease;
 }
 
 .page-shell {
+  position: relative;
   width: min(100% - 32px, 720px);
   margin: 0 auto;
   padding: 54px 0 38px;
-}
-
-.appearance-controls {
-  position: absolute;
-  z-index: 5;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .page-toolbar {
@@ -158,15 +142,12 @@ body:has(#gate.hidden) .page-toolbar {
 
 .appearance-controls {
   position: static;
-  top: auto;
-  left: auto;
-  z-index: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .page-toolbar .logout-button {
-  position: static;
-  top: auto;
-  right: auto;
   flex: 0 0 auto;
   height: 32px;
   margin: 0;
@@ -458,6 +439,17 @@ h1 {
   line-height: 1.8;
 }
 
+.gate-card .intro {
+  margin-bottom: 16px;
+}
+
+.login-guidance {
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* ------------------------------
    Password input
 ------------------------------ */
@@ -465,6 +457,14 @@ h1 {
 form {
   display: grid;
   gap: 12px;
+}
+
+.password-label {
+  margin-bottom: -6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
 }
 
 input {
@@ -478,7 +478,7 @@ input {
   color: var(--text-primary);
 
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
 
   outline: none;
 
@@ -584,9 +584,6 @@ button span {
 }
 
 .logout-button {
-  position: absolute;
-  top: 0;
-  right: 0;
   padding: 8px 12px;
   border-radius: 9px;
   font-size: 12px;
@@ -605,6 +602,10 @@ button span {
   background: var(--surface-soft);
 }
 
+.recording.intro-card {
+  padding-bottom: 9px;
+}
+
 .download-all {
   display: grid;
   justify-items: center;
@@ -618,10 +619,6 @@ button span {
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-
-#download-all-label {
-  padding-left: 0;
 }
 
 #download-all-button > span {
@@ -679,7 +676,14 @@ button span {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 24px 8px 14px;
+  margin: 24px 8px 8px;
+}
+
+.recordings-instruction {
+  margin: 0 8px 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .recordings-heading {
@@ -787,14 +791,14 @@ button span {
   min-height: 0;
   overflow: visible;
   gap: 12px;
-  margin: 14px 0 0 18px;
+  margin: 14px 10px 0 18px;
   padding: 0 0 0 20px;
   border-left: 2px solid var(--border);
 }
 
 .recording-list::after {
   position: absolute;
-  left: -6px;
+  left: -7px;
   bottom: -4px;
   width: 8px;
   height: 8px;
@@ -828,7 +832,7 @@ button span {
 .recording-list .recording::after {
   position: absolute;
   z-index: -1;
-  inset: -6px -10px;
+  inset: -6px -10px -6px 0;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface-soft);
@@ -881,7 +885,7 @@ button span {
 }
 
 .recording-date {
-  padding-top: 3px;
+  padding: 3px 0 0 12px;
   color: var(--burgundy);
   font-size: 11px;
   font-weight: 600;
@@ -910,24 +914,6 @@ button span {
   align-items: flex-start;
 
   margin-bottom: 14px;
-}
-
-/* Recording number */
-
-.number {
-  display: grid;
-  place-items: center;
-
-  flex: 0 0 34px;
-  height: 34px;
-
-  border-radius: 50%;
-
-  color: var(--burgundy);
-  background: var(--rose-tint);
-
-  font-size: 12px;
-  font-weight: 600;
 }
 
 /* Recording title */
@@ -1006,28 +992,8 @@ audio {
 }
 
 /* ------------------------------
-   Footer
------------------------------- */
-
-/* ------------------------------
    Accessibility
 ------------------------------ */
-
-.sr-only {
-  position: absolute;
-
-  width: 1px;
-  height: 1px;
-
-  padding: 0;
-  margin: -1px;
-
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-
-  white-space: nowrap;
-  border: 0;
-}
 
 /* ------------------------------
    Mobile responsiveness
@@ -1054,3 +1020,4 @@ audio {
     padding: 0 0 6px;
   }
 }
+
