@@ -155,6 +155,7 @@ function createRecordingCard(item, index, isIntro = false, recordedDate = null) 
   const download = document.createElement("a");
   download.href = item.file;
   download.download = getAudioFilename(item.file);
+  if (isIntro) download.classList.add("download-intro-button");
   const defaultDownloadLabel = isIntro ? "Download intro ↓" : "Download recording ↓";
   download.textContent = defaultDownloadLabel;
   download.addEventListener("click", () => {
@@ -174,7 +175,9 @@ function createRecordingCard(item, index, isIntro = false, recordedDate = null) 
   });
   downloadRow.append(download);
 
-  content.append(top, player, downloadRow);
+  top.classList.add("recording-top-with-download");
+  top.append(downloadRow);
+  content.append(top, player);
 
   if (isIntro) {
     card.append(content);
