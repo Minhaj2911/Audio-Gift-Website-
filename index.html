@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f3eb">
+  <meta name="theme-color" content="#f6f1ed">
   <meta name="description" content="A little collection of recordings, kept in one place.">
   <title>A Little Audio Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,33 @@
 </head>
 <body>
   <main class="page-shell">
+    <div class="page-toolbar">
+      <div class="appearance-controls">
+        <div class="theme-control">
+          <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark theme">
+            <span class="theme-toggle-track-icon theme-toggle-sun" aria-hidden="true">☀</span>
+            <span class="theme-toggle-track-icon theme-toggle-moon" aria-hidden="true">☾</span>
+            <span class="theme-toggle-thumb" aria-hidden="true">
+              <span class="theme-thumb-sun">☀</span>
+              <span class="theme-thumb-moon">☾</span>
+            </span>
+          </button>
+          <span class="appearance-control-label">Light / dark</span>
+        </div>
+        <div class="animation-control">
+          <button id="animation-toggle" class="animation-toggle" type="button" role="switch" aria-checked="true" aria-label="Turn animations off">
+            <span class="animation-toggle-track-label animation-toggle-off" aria-hidden="true">OFF</span>
+            <span class="animation-toggle-track-label animation-toggle-on" aria-hidden="true">ON</span>
+            <span class="animation-toggle-thumb" aria-hidden="true">
+              <span class="animation-thumb-on">✦</span>
+              <span class="animation-thumb-off">—</span>
+            </span>
+          </button>
+          <span class="appearance-control-label">Animations</span>
+        </div>
+      </div>
+      <button id="logout-button" class="logout-button" type="button">Log out</button>
+    </div>
     <section id="gate" class="gate-card" aria-labelledby="gate-title">
       <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
       <div class="flower" aria-hidden="true">✳</div>
@@ -29,7 +56,6 @@
 
     <section id="archive" class="archive hidden" aria-labelledby="archive-title">
       <header class="archive-header">
-        <button id="logout-button" class="logout-button" type="button">Log out</button>
         <div class="eyebrow">A COLLECTION, JUST FOR YOU</div>
         <div class="flower small" aria-hidden="true">✳</div>
         <h1 id="archive-title">A little audio archive</h1>
@@ -44,10 +70,9 @@
       </div>
       <div id="recordings" class="recordings" aria-live="polite"></div>
       <div class="download-all">
-        <button id="download-all-button" type="button" disabled>Download all voice notes <span aria-hidden="true">↓</span></button>
+        <button id="download-all-button" type="button" disabled><span id="download-all-label">Download all voice notes</span><span id="download-all-icon" aria-hidden="true">↓</span></button>
         <p id="download-all-status" class="download-status" role="status" aria-live="polite"></p>
       </div>
-      <footer>Made with a little care <span aria-hidden="true">♡</span></footer>
     </section>
   </main>
   <script src="app.js"></script>

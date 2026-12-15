@@ -2,8 +2,12 @@
 // This is a friendly entry screen, not real security: the password is visible in the site files.
 const ARCHIVE_PASSWORD = "joyride";
 const REMEMBER_KEY = "littleAudioArchiveUnlocked";
+const THEME_KEY = "littleAudioArchiveTheme";
+const ANIMATIONS_KEY = "littleAudioArchiveAnimations";
 
 const gate = document.getElementById("gate");
+const themeToggle = document.getElementById("theme-toggle");
+const animationToggle = document.getElementById("animation-toggle");
 const archive = document.getElementById("archive");
 const form = document.getElementById("password-form");
 const logoutButton = document.getElementById("logout-button");
@@ -13,13 +17,76 @@ const introContainer = document.getElementById("intro-recording");
 const recordingsContainer = document.getElementById("recordings");
 const collapseAllButton = document.getElementById("collapse-all-button");
 const downloadAllButton = document.getElementById("download-all-button");
+const downloadAllLabel = document.getElementById("download-all-label");
+const downloadAllIcon = document.getElementById("download-all-icon");
 const downloadAllStatus = document.getElementById("download-all-status");
+
+function setTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  themeToggle.setAttribute("aria-checked", String(isDark));
+  themeToggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = isDark ? "#211d1e" : "#f6f1ed";
+}
+
+let savedTheme = "light";
+try {
+  savedTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+} catch {
+  // Keep the light theme if this browser blocks local storage.
+}
+setTheme(savedTheme);
+
+function setAnimationsEnabled(enabled) {
+  document.documentElement.dataset.animations = enabled ? "on" : "off";
+  animationToggle.setAttribute("aria-checked", String(enabled));
+  animationToggle.setAttribute("aria-label", enabled ? "Turn animations off" : "Turn animations on");
+}
+
+let savedAnimationsEnabled = true;
+try {
+  savedAnimationsEnabled = localStorage.getItem(ANIMATIONS_KEY) !== "off";
+} catch {
+  // Keep animations enabled if this browser blocks local storage.
+}
+setAnimationsEnabled(savedAnimationsEnabled);
+
+animationToggle.addEventListener("click", () => {
+  const enabled = animationToggle.getAttribute("aria-checked") !== "true";
+  setAnimationsEnabled(enabled);
+  try {
+    localStorage.setItem(ANIMATIONS_KEY, enabled ? "on" : "off");
+  } catch {
+    // The selection still applies for this page view if storage is unavailable.
+  }
+});
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = themeToggle.getAttribute("aria-checked") === "true" ? "light" : "dark";
+  setTheme(nextTheme);
+  try {
+    localStorage.setItem(THEME_KEY, nextTheme);
+  } catch {
+    // The selection still applies for this page view if storage is unavailable.
+  }
+});
 
 function showArchive() {
   gate.classList.add("hidden");
+  archive.classList.remove("is-entering");
   archive.classList.remove("hidden");
+  void archive.offsetWidth;
+  archive.classList.add("is-entering");
   loadRecordings();
 }
+
+archive.addEventListener("animationend", (event) => {
+  if (event.animationName === "archive-content-enter") {
+    archive.classList.remove("is-entering");
+  }
+});
 
 function logout() {
   localStorage.removeItem(REMEMBER_KEY);
@@ -82,7 +149,23 @@ function createRecordingCard(item, index, isIntro = false, recordedDate = null) 
   const download = document.createElement("a");
   download.href = item.file;
   download.download = getAudioFilename(item.file);
-  download.textContent = isIntro ? "Download intro ↓" : "Download recording ↓";
+  const defaultDownloadLabel = isIntro ? "Download intro ↓" : "Download recording ↓";
+  download.textContent = defaultDownloadLabel;
+  download.addEventListener("click", () => {
+    window.clearTimeout(download.resetTimer);
+    download.classList.remove("is-success");
+    download.classList.add("is-starting");
+    download.textContent = "Starting download…";
+    window.setTimeout(() => {
+      download.classList.remove("is-starting");
+      download.classList.add("is-success");
+      download.textContent = "Download requested ✓";
+      download.resetTimer = window.setTimeout(() => {
+        download.classList.remove("is-success");
+        download.textContent = defaultDownloadLabel;
+      }, 1500);
+    }, 220);
+  });
   downloadRow.append(download);
 
   content.append(top, player, downloadRow);
@@ -190,12 +273,18 @@ function updateCollapseAllButton() {
   collapseAllButton.disabled = !hasExpandedGroup;
 }
 
+function setMonthExpanded(toggle, panel, expanded) {
+  toggle.setAttribute("aria-expanded", String(expanded));
+  panel.setAttribute("aria-hidden", String(!expanded));
+  panel.inert = !expanded;
+  panel.classList.toggle("is-open", expanded);
+}
+
 collapseAllButton.addEventListener("click", () => {
   recordingsContainer.querySelectorAll('.month-toggle[aria-expanded="true"]').forEach((toggle) => {
-    toggle.setAttribute("aria-expanded", "false");
     const month = toggle.closest(".recording-month");
-    const list = month?.querySelector(".recording-list");
-    if (list) list.hidden = true;
+    const panel = month?.querySelector(".recording-list-wrap");
+    if (panel) setMonthExpanded(toggle, panel, false);
   });
   updateCollapseAllButton();
 });
@@ -228,19 +317,28 @@ async function loadRecordings() {
 
         const heading = document.createElement("h2");
         heading.className = "month-heading";
+        const panel = document.createElement("div");
+        panel.className = "recording-list-wrap";
+        panel.id = `recordings-${group.key}`;
+        panel.setAttribute("aria-hidden", "true");
+        panel.inert = true;
+
         const list = document.createElement("div");
         list.className = "recording-list";
-        list.id = `recordings-${group.key}`;
-        list.hidden = true;
-        group.items.forEach(({ item, index, date }) => {
-          list.append(createRecordingCard(item, index, false, date));
+        group.items.forEach(({ item, index, date }, entryIndex) => {
+          const card = createRecordingCard(item, index, false, date);
+          card.style.setProperty("--entry-index", Math.min(entryIndex, 8));
+          list.append(card);
         });
+        panel.append(list);
 
         const toggle = document.createElement("button");
         toggle.className = "month-toggle";
         toggle.type = "button";
         toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-controls", list.id);
+        toggle.id = `month-toggle-${group.key}`;
+        toggle.setAttribute("aria-controls", panel.id);
+        panel.setAttribute("aria-labelledby", toggle.id);
 
         const title = document.createElement("span");
         title.className = "month-title";
@@ -256,13 +354,12 @@ async function loadRecordings() {
         toggle.append(title, count, chevron);
         toggle.addEventListener("click", () => {
           const expanded = toggle.getAttribute("aria-expanded") === "true";
-          toggle.setAttribute("aria-expanded", String(!expanded));
-          list.hidden = expanded;
+          setMonthExpanded(toggle, panel, !expanded);
           updateCollapseAllButton();
         });
         heading.append(toggle);
 
-        section.append(heading, list);
+        section.append(heading, panel);
         recordingsContainer.append(section);
       });
     }
@@ -358,8 +455,14 @@ function makeZip(files) {
 }
 
 async function downloadAllRecordings() {
+  window.clearTimeout(downloadAllButton.resetTimer);
   downloadAllButton.disabled = true;
+  downloadAllButton.classList.add("is-loading");
+  downloadAllButton.setAttribute("aria-busy", "true");
+  downloadAllLabel.textContent = "Preparing your voice notes";
+  downloadAllIcon.textContent = "";
   downloadAllStatus.textContent = "Preparing your downloads…";
+  let succeeded = false;
 
   try {
     const response = await fetch("recordings.json");
@@ -389,10 +492,21 @@ async function downloadAllRecordings() {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
     downloadAllStatus.textContent = "Your voice notes are ready to save.";
+    succeeded = true;
   } catch (error) {
     downloadAllStatus.textContent = "The voice notes could not be bundled. Please try again.";
   } finally {
     downloadAllButton.disabled = false;
+    downloadAllButton.classList.remove("is-loading");
+    downloadAllButton.classList.toggle("is-success", succeeded);
+    downloadAllButton.removeAttribute("aria-busy");
+    downloadAllLabel.textContent = succeeded ? "Downloads ready" : "Try downloading again";
+    downloadAllIcon.textContent = succeeded ? "✓" : "↓";
+    downloadAllButton.resetTimer = window.setTimeout(() => {
+      downloadAllButton.classList.remove("is-success");
+      downloadAllLabel.textContent = "Download all voice notes";
+      downloadAllIcon.textContent = "↓";
+    }, 1800);
   }
 }
 
