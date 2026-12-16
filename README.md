@@ -16,19 +16,19 @@ Choose your own password. The site remembers a successful entry in that browser 
 
 ## 2. Add your audio files
 
-Put your MP3 files in the `audio` folder. For example:
+Put your MP3 or M4A files in the `audio` folder. For example:
 
-- `audio/recording-01.mp3`
-- `audio/recording-02.mp3`
+- `audio/2026-12-10.m4a`
+- `audio/2026-12-11.m4a`
 
-To add the welcome message that appears above the archive, place it at `audio/intro.mp3` and set the `intro` entry in `recordings.json`. Then list the other voice notes under `recordings`. Example:
+To add the welcome message that appears above the archive, place it at `audio/intro.m4a` (or `.mp3`) and set the `intro` entry in `recordings.json`. Then list the other voice notes under `recordings`. Example:
 
 ```json
 {
   "intro": {
     "title": "A note before you listen",
     "description": "A little introduction before the voice notes.",
-    "file": "audio/intro.mp3"
+    "file": "audio/intro.m4a"
   },
   "recordings": [
     {
@@ -44,17 +44,21 @@ The filenames in `recordings.json` must match the files in the `audio` folder ex
 
 Voice note filenames that begin with a date, such as `2026-12-10.m4a`, are grouped under a collapsible month and year heading with a voice-note count and sorted by date. Names in `YYYY-MM-DD`, `YYYY_MM_DD`, `YYYYMMDD`, or `YYYY/MM/DD` form are recognized. Recordings without a date go under **Other recordings**.
 
-## 3. Publish with GitHub Pages
+## 3. Preview on your computer
 
-1. Sign in to GitHub and create a new repository. A name such as `little-audio-archive` is fine.
-2. Choose **Public** for the repository (GitHub Pages on the free plan requires a public repository).
-3. Upload the contents of this project into the repository. Upload `index.html`, `styles.css`, `app.js`, `recordings.json`, and the `audio` folder — not the ZIP file itself.
-4. In the repository, open **Settings → Pages**.
-5. Under **Build and deployment**, choose **Deploy from a branch**.
-6. Select **main** and **/(root)**, then Save.
-7. Wait a minute or two. GitHub will show your published website address in the Pages section.
+Open PowerShell in the project folder and run:
 
-## 4. Make the QR code
+```powershell
+node tools/preview-server.js
+```
+
+Then open <http://localhost:8000/> in your browser. Keep the PowerShell window open while previewing; press **Ctrl+C** there to stop the server. Use a local server instead of opening `index.html` directly so the recordings manifest and audio files load correctly.
+
+## 4. Publish with GitHub Pages
+
+Push the project files to your GitHub repository using your usual branch workflow. For a first-time Pages setup, open **Settings → Pages**, choose **Deploy from a branch**, and select the branch and folder that contain `index.html` (usually `main` and `/(root)`). GitHub will show the published address in that Pages section after deployment completes.
+
+## 5. Make the QR code
 
 Once the website is published, copy its full `https://...github.io/...` address. Use that address to create your QR code. Test it on your phone before sharing it.
 

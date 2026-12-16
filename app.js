@@ -21,6 +21,30 @@ const downloadAllLabel = document.getElementById("download-all-label");
 const downloadAllIcon = document.getElementById("download-all-icon");
 const downloadAllStatus = document.getElementById("download-all-status");
 
+function readPreference(key, fallback = null) {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writePreference(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The current page still works; the preference just will not persist.
+  }
+}
+
+function removePreference(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Logging out still works when browser storage is unavailable.
+  }
+}
+
 function setTheme(theme) {
   const isDark = theme === "dark";
   document.documentElement.dataset.theme = isDark ? "dark" : "light";
@@ -31,12 +55,7 @@ function setTheme(theme) {
   if (themeColor) themeColor.content = isDark ? "#211d1e" : "#f6f1ed";
 }
 
-let savedTheme = "light";
-try {
-  savedTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
-} catch {
-  // Keep the light theme if this browser blocks local storage.
-}
+const savedTheme = readPreference(THEME_KEY) === "dark" ? "dark" : "light";
 setTheme(savedTheme);
 
 function setAnimationsEnabled(enabled) {
@@ -45,32 +64,19 @@ function setAnimationsEnabled(enabled) {
   animationToggle.setAttribute("aria-label", enabled ? "Turn animations off" : "Turn animations on");
 }
 
-let savedAnimationsEnabled = true;
-try {
-  savedAnimationsEnabled = localStorage.getItem(ANIMATIONS_KEY) !== "off";
-} catch {
-  // Keep animations enabled if this browser blocks local storage.
-}
+const savedAnimationsEnabled = readPreference(ANIMATIONS_KEY) !== "off";
 setAnimationsEnabled(savedAnimationsEnabled);
 
 animationToggle.addEventListener("click", () => {
   const enabled = animationToggle.getAttribute("aria-checked") !== "true";
   setAnimationsEnabled(enabled);
-  try {
-    localStorage.setItem(ANIMATIONS_KEY, enabled ? "on" : "off");
-  } catch {
-    // The selection still applies for this page view if storage is unavailable.
-  }
+  writePreference(ANIMATIONS_KEY, enabled ? "on" : "off");
 });
 
 themeToggle.addEventListener("click", () => {
   const nextTheme = themeToggle.getAttribute("aria-checked") === "true" ? "light" : "dark";
   setTheme(nextTheme);
-  try {
-    localStorage.setItem(THEME_KEY, nextTheme);
-  } catch {
-    // The selection still applies for this page view if storage is unavailable.
-  }
+  writePreference(THEME_KEY, nextTheme);
 });
 
 function showArchive() {
@@ -89,7 +95,7 @@ archive.addEventListener("animationend", (event) => {
 });
 
 function logout() {
-  localStorage.removeItem(REMEMBER_KEY);
+  removePreference(REMEMBER_KEY);
 
   archive.classList.add("hidden");
   gate.classList.remove("hidden");
@@ -105,7 +111,7 @@ form.addEventListener("submit", (event) => {
   const enteredPassword = passwordInput.value;
 
   if (enteredPassword.trim().toLowerCase() === ARCHIVE_PASSWORD.trim().toLowerCase()) {
-    localStorage.setItem(REMEMBER_KEY, "yes");
+    writePreference(REMEMBER_KEY, "yes");
     passwordError.textContent = "";
     showArchive();
   } else {
@@ -147,28 +153,50 @@ function createRecordingCard(item, index, isIntro = false, recordedDate = null) 
   const downloadRow = document.createElement("div");
   downloadRow.className = "download-row";
   const download = document.createElement("a");
+  const filename = getAudioFilename(item.file);
   download.href = item.file;
-  download.download = getAudioFilename(item.file);
-  const defaultDownloadLabel = isIntro ? "Download intro ↓" : "Download recording ↓";
-  download.textContent = defaultDownloadLabel;
+  download.download = filename;
+  if (isIntro) download.classList.add("download-intro-button");
+  const defaultDownloadLabel = isIntro ? "Download intro ↓" : `Download recording ${filename}`;
+  if (isIntro) {
+    download.textContent = defaultDownloadLabel;
+  } else {
+    download.classList.add("download-recording-icon");
+    download.setAttribute("aria-label", defaultDownloadLabel);
+    download.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 19h14" /></svg>';
+  }
   download.addEventListener("click", () => {
     window.clearTimeout(download.resetTimer);
     download.classList.remove("is-success");
     download.classList.add("is-starting");
-    download.textContent = "Starting download…";
+    if (isIntro) {
+      download.textContent = "Starting download…";
+    } else {
+      download.setAttribute("aria-label", `Downloading ${filename}`);
+    }
     window.setTimeout(() => {
       download.classList.remove("is-starting");
       download.classList.add("is-success");
-      download.textContent = "Download requested ✓";
+      if (isIntro) {
+        download.textContent = "Download requested ✓";
+      } else {
+        download.setAttribute("aria-label", `Download requested: ${filename}`);
+      }
       download.resetTimer = window.setTimeout(() => {
         download.classList.remove("is-success");
-        download.textContent = defaultDownloadLabel;
+        if (isIntro) {
+          download.textContent = defaultDownloadLabel;
+        } else {
+          download.setAttribute("aria-label", defaultDownloadLabel);
+        }
       }, 1500);
     }, 220);
   });
   downloadRow.append(download);
 
-  content.append(top, player, downloadRow);
+  top.classList.add("recording-top-with-download");
+  top.append(downloadRow);
+  content.append(top, player);
 
   if (isIntro) {
     card.append(content);
@@ -190,14 +218,22 @@ function createRecordingCard(item, index, isIntro = false, recordedDate = null) 
   return card;
 }
 
-function getAudioFilename(filePath) {
-  const url = new URL(filePath, document.baseURI);
-  const encodedName = url.pathname.split("/").pop() || "voice-note.mp3";
+function getAudioPath(filePath) {
+  let path;
   try {
-    return decodeURIComponent(encodedName);
+    path = new URL(filePath, document.baseURI).pathname;
   } catch {
-    return encodedName;
+    path = String(filePath || "").split(/[?#]/, 1)[0];
   }
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+function getAudioFilename(filePath) {
+  return getAudioPath(filePath).split("/").pop() || "voice-note.mp3";
 }
 
 function getAudioMimeType(filePath) {
@@ -215,15 +251,7 @@ function getAudioMimeType(filePath) {
 }
 
 function getRecordingDate(filePath) {
-  const url = new URL(filePath, document.baseURI);
-  let audioPath = url.pathname;
-  try {
-    audioPath = decodeURIComponent(audioPath);
-  } catch {
-    // Keep the URL path if it contains malformed percent-encoding.
-  }
-
-  const match = audioPath.match(/(?:^|\/)(\d{4})[-_/]?(\d{2})[-_/]?(\d{2})(?=[^0-9]|$)/);
+  const match = getAudioPath(filePath).match(/(?:^|\/)(\d{4})[-_/]?(\d{2})[-_/]?(\d{2})(?=[^0-9]|$)/);
   if (!match) return null;
 
   const year = Number(match[1]);
@@ -291,7 +319,7 @@ collapseAllButton.addEventListener("click", () => {
 
 async function loadRecordings() {
   try {
-    const response = await fetch("recordings.json");
+    const response = await fetch("recordings.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Could not load recordings list");
     const data = await response.json();
     const intro = Array.isArray(data) ? null : data.intro;
@@ -309,7 +337,7 @@ async function loadRecordings() {
 
     recordingsContainer.replaceChildren();
     if (!recordings.length) {
-      recordingsContainer.innerHTML = '<div class="empty">Your recordings will appear here soon.</div>';
+      recordingsContainer.append(createEmptyMessage("Your recordings will appear here soon."));
     } else {
       groupRecordingsByMonth(recordings).forEach((group) => {
         const section = document.createElement("section");
@@ -366,12 +394,19 @@ async function loadRecordings() {
 
     updateCollapseAllButton();
     downloadAllButton.disabled = !intro?.file && recordings.length === 0;
-  } catch (error) {
+  } catch {
     introContainer.replaceChildren();
-    recordingsContainer.innerHTML = '<div class="empty">The recordings list could not be loaded. Please check the site files.</div>';
+    recordingsContainer.replaceChildren(createEmptyMessage("The recordings list could not be loaded. Please check the site files."));
     collapseAllButton.disabled = true;
     downloadAllButton.disabled = true;
   }
+}
+
+function createEmptyMessage(message) {
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  empty.textContent = message;
+  return empty;
 }
 
 function createCrc32Table() {
@@ -399,14 +434,14 @@ function makeZip(files) {
   const localParts = [];
   const centralParts = [];
   let localOffset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
 
   for (const file of files) {
     const name = encoder.encode(file.name);
     const data = file.bytes;
     const checksum = crc32(data);
-    const now = new Date();
-    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
-    const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
     const local = new Uint8Array(30 + name.length);
     const localView = new DataView(local.buffer);
     localView.setUint32(0, 0x04034b50, true);
@@ -465,7 +500,7 @@ async function downloadAllRecordings() {
   let succeeded = false;
 
   try {
-    const response = await fetch("recordings.json");
+    const response = await fetch("recordings.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Could not load recordings list");
     const data = await response.json();
     const entries = [];
@@ -512,6 +547,6 @@ async function downloadAllRecordings() {
 
 downloadAllButton.addEventListener("click", downloadAllRecordings);
 
-if (localStorage.getItem(REMEMBER_KEY) === "yes") {
+if (readPreference(REMEMBER_KEY) === "yes") {
   showArchive();
 }

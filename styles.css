@@ -57,10 +57,6 @@
   box-sizing: border-box;
 }
 
-.page-shell {
-  position: relative;
-}
-
 body {
   position: relative;
   isolation: isolate;
@@ -70,7 +66,7 @@ body {
   background: var(--background);
 
   font-family: "DM Sans", sans-serif;
-  transition: background 0.65s ease, color 0.55s ease;
+  transition: background-color 0.55s ease, color 0.55s ease;
 }
 
 body::before,
@@ -85,15 +81,15 @@ body::after {
 
 body::before {
   background:
-    radial-gradient(ellipse at 15% 10%, rgba(169, 111, 126, 0.12), transparent 35%),
-    radial-gradient(ellipse at 90% 85%, rgba(201, 149, 161, 0.16), transparent 32%);
+    radial-gradient(ellipse at 15% 10%, var(--background-glow-one), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, var(--background-glow-two), transparent 32%);
   opacity: 1;
 }
 
 body::after {
   background:
-    radial-gradient(ellipse at 15% 10%, rgba(211, 155, 170, 0.08), transparent 35%),
-    radial-gradient(ellipse at 90% 85%, rgba(211, 155, 170, 0.1), transparent 32%);
+    radial-gradient(ellipse at 15% 10%, var(--background-glow-one), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, var(--background-glow-two), transparent 32%);
   opacity: 0;
 }
 
@@ -105,7 +101,6 @@ body::after {
   opacity: 1;
 }
 
-body,
 .gate-card,
 .recording,
 .month-toggle,
@@ -119,25 +114,14 @@ input,
 .recording-date,
 .flower,
 .eyebrow {
-  transition-property: background-color, border-color, color, box-shadow;
-  transition-duration: 0.55s;
-  transition-timing-function: ease;
+  transition: background-color 0.55s ease, border-color 0.55s ease, color 0.55s ease, box-shadow 0.55s ease;
 }
 
 .page-shell {
+  position: relative;
   width: min(100% - 32px, 720px);
   margin: 0 auto;
   padding: 54px 0 38px;
-}
-
-.appearance-controls {
-  position: absolute;
-  z-index: 5;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .page-toolbar {
@@ -158,15 +142,12 @@ body:has(#gate.hidden) .page-toolbar {
 
 .appearance-controls {
   position: static;
-  top: auto;
-  left: auto;
-  z-index: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .page-toolbar .logout-button {
-  position: static;
-  top: auto;
-  right: auto;
   flex: 0 0 auto;
   height: 32px;
   margin: 0;
@@ -197,19 +178,28 @@ body:has(#gate.hidden) .appearance-control-label {
 .theme-toggle {
   position: relative;
   width: 66px;
-  height: 32px;
+  height: 44px;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
+  overflow: visible;
+  border: 0;
   border-radius: 999px;
   color: var(--burgundy);
+  background: transparent;
+}
+
+.theme-toggle::before {
+  position: absolute;
+  inset: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: inherit;
   background: var(--surface);
+  content: "";
   transition: background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
 }
 
 .theme-toggle:hover,
 .theme-toggle:active {
-  background: var(--surface);
+  background: transparent;
   transform: none;
 }
 
@@ -238,7 +228,7 @@ body:has(#gate.hidden) .appearance-control-label {
 
 .theme-toggle-thumb {
   position: absolute;
-  top: 2px;
+  top: 9px;
   left: 2px;
   z-index: 2;
   display: grid;
@@ -282,19 +272,28 @@ body:has(#gate.hidden) .appearance-control-label {
 .animation-toggle {
   position: relative;
   width: 66px;
-  height: 32px;
+  height: 44px;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
+  overflow: visible;
+  border: 0;
   border-radius: 999px;
   color: var(--text-secondary);
+  background: transparent;
+}
+
+.animation-toggle::before {
+  position: absolute;
+  inset: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: inherit;
   background: var(--surface);
+  content: "";
   transition: background-color 0.45s ease, border-color 0.45s ease;
 }
 
 .animation-toggle:hover,
 .animation-toggle:active {
-  background: var(--surface);
+  background: transparent;
   transform: none;
 }
 
@@ -325,7 +324,7 @@ body:has(#gate.hidden) .appearance-control-label {
 
 .animation-toggle-thumb {
   position: absolute;
-  top: 3px;
+  top: 10px;
   left: 3px;
   z-index: 1;
   display: grid;
@@ -458,6 +457,17 @@ h1 {
   line-height: 1.8;
 }
 
+.gate-card .intro {
+  margin-bottom: 16px;
+}
+
+.login-guidance {
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* ------------------------------
    Password input
 ------------------------------ */
@@ -465,6 +475,14 @@ h1 {
 form {
   display: grid;
   gap: 12px;
+}
+
+.password-label {
+  margin-bottom: -6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
 }
 
 input {
@@ -478,7 +496,7 @@ input {
   color: var(--text-primary);
 
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
 
   outline: none;
 
@@ -584,9 +602,6 @@ button span {
 }
 
 .logout-button {
-  position: absolute;
-  top: 0;
-  right: 0;
   padding: 8px 12px;
   border-radius: 9px;
   font-size: 12px;
@@ -605,6 +620,10 @@ button span {
   background: var(--surface-soft);
 }
 
+.recording.intro-card {
+  padding-bottom: 9px;
+}
+
 .download-all {
   display: grid;
   justify-items: center;
@@ -618,10 +637,6 @@ button span {
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-
-#download-all-label {
-  padding-left: 0;
 }
 
 #download-all-button > span {
@@ -670,8 +685,20 @@ button span {
 ------------------------------ */
 
 .recordings {
+  position: relative;
   display: grid;
-  gap: 24px;
+  gap: 12px;
+  margin-left: 16px;
+}
+
+.recordings::before {
+  position: absolute;
+  top: 29px;
+  bottom: 29px;
+  left: -12px;
+  width: 1px;
+  background: var(--border);
+  content: "";
 }
 
 .recordings-heading-row {
@@ -679,7 +706,14 @@ button span {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 24px 8px 14px;
+  margin: 24px 8px 8px;
+}
+
+.recordings-instruction {
+  margin: 0 8px 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .recordings-heading {
@@ -719,7 +753,21 @@ button span {
 }
 
 .month-heading {
+  position: relative;
   margin: 0;
+}
+
+.month-heading::before {
+  position: absolute;
+  top: 50%;
+  left: -17px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--background);
+  border-radius: 50%;
+  background: var(--dusty-rose);
+  content: "";
+  transform: translateY(-50%);
 }
 
 .month-toggle {
@@ -787,14 +835,14 @@ button span {
   min-height: 0;
   overflow: visible;
   gap: 12px;
-  margin: 14px 0 0 18px;
+  margin: 14px 10px 0 18px;
   padding: 0 0 0 20px;
   border-left: 2px solid var(--border);
 }
 
 .recording-list::after {
   position: absolute;
-  left: -6px;
+  left: -7px;
   bottom: -4px;
   width: 8px;
   height: 8px;
@@ -828,7 +876,7 @@ button span {
 .recording-list .recording::after {
   position: absolute;
   z-index: -1;
-  inset: -6px -10px;
+  inset: -6px -10px -6px 0;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface-soft);
@@ -881,7 +929,7 @@ button span {
 }
 
 .recording-date {
-  padding-top: 3px;
+  padding: 3px 0 0 12px;
   color: var(--burgundy);
   font-size: 11px;
   font-weight: 600;
@@ -912,22 +960,15 @@ button span {
   margin-bottom: 14px;
 }
 
-/* Recording number */
+.recording-top-with-download {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
 
-.number {
-  display: grid;
-  place-items: center;
-
-  flex: 0 0 34px;
-  height: 34px;
-
-  border-radius: 50%;
-
-  color: var(--burgundy);
-  background: var(--rose-tint);
-
-  font-size: 12px;
-  font-weight: 600;
+.recording-top-with-download > div:first-child {
+  flex: 1 1 180px;
+  min-width: 0;
 }
 
 /* Recording title */
@@ -963,12 +1004,48 @@ audio {
   margin-top: 9px;
 }
 
+.recording-top-with-download .download-row {
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+}
+
 .download-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
   color: var(--burgundy);
   font-size: 12px;
   text-decoration: none;
 
-  transition: color 0.2s;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.download-row a.download-intro-button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  font-weight: 600;
+}
+
+.download-row a.download-recording-icon {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.download-row a.download-recording-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 .download-row a.is-starting {
@@ -992,6 +1069,24 @@ audio {
   text-decoration: underline;
 }
 
+.download-row a.download-intro-button:hover {
+  color: var(--burgundy);
+  background: var(--surface-soft);
+  text-decoration: none;
+}
+
+.download-row a.download-recording-icon:hover {
+  color: var(--burgundy);
+  background: var(--surface-raised);
+  border-color: var(--dusty-rose);
+  text-decoration: none;
+}
+
+.download-row a:focus-visible {
+  outline: 3px solid var(--dusty-rose);
+  outline-offset: 3px;
+}
+
 /* Empty archive message */
 
 .empty {
@@ -1006,28 +1101,8 @@ audio {
 }
 
 /* ------------------------------
-   Footer
------------------------------- */
-
-/* ------------------------------
    Accessibility
 ------------------------------ */
-
-.sr-only {
-  position: absolute;
-
-  width: 1px;
-  height: 1px;
-
-  padding: 0;
-  margin: -1px;
-
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-
-  white-space: nowrap;
-  border: 0;
-}
 
 /* ------------------------------
    Mobile responsiveness
@@ -1048,9 +1123,103 @@ audio {
     padding: 18px 16px 15px;
   }
 
+  .intro-card .recording-top-with-download {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .intro-card .recording-top-with-download .download-row {
+    justify-self: end;
+    margin: 8px 0 0;
+  }
+
+  .recordings {
+    margin-left: 12px;
+  }
+
+  .recording-list {
+    margin-left: 10px;
+    padding-left: 12px;
+  }
+
   .recording-list .recording {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 9px;
-    padding: 0 0 6px;
+    --recording-date-column: 56px;
+    --recording-column-gap: 10px;
+    grid-template-columns: var(--recording-date-column) minmax(0, 1fr);
+    gap: var(--recording-column-gap);
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-raised);
+    box-shadow: 0 4px 14px rgba(20, 14, 16, 0.08);
+    transform: none;
+  }
+
+  .recording-list .recording audio {
+    width: calc(100% + var(--recording-date-column) + var(--recording-column-gap));
+    margin-left: calc(0px - var(--recording-date-column) - var(--recording-column-gap));
+  }
+
+  .recording-list .recording::before {
+    top: 17px;
+    left: -20px;
+  }
+
+  .recording-list .recording::after {
+    display: none;
+  }
+
+  .recording-list .recording:hover {
+    transform: none;
+  }
+
+  .recording-list .recording:focus-within {
+    outline: 2px solid var(--dusty-rose);
+    outline-offset: 2px;
+  }
+
+  .recording-list .recording .recording-top {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 0 8px;
+    margin-bottom: 8px;
+  }
+
+  .recording-list .recording-top-with-download > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .recording-list .recording-top-with-download .download-row {
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+  }
+
+  .recording-list .recording:last-child {
+    padding-bottom: 11px;
+  }
+
+  .recording-list .recording h2 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .recording-date {
+    padding: 3px 0 0 2px;
+    font-size: 12px;
+  }
+
+  .month-title {
+    font-size: 22px;
+  }
+
+  .month-count {
+    font-size: 13px;
+  }
+
+  .download-row a {
+    font-size: 14px;
   }
 }
