@@ -1359,6 +1359,10 @@ button span {
     padding-top: 24px;
   }
 
+  body:has(#gate.hidden) .page-toolbar {
+    top: 38px;
+  }
+
   .gate-card {
     margin-top: 5vh;
     padding: 40px 23px 30px;
