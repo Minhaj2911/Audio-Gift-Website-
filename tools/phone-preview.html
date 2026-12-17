@@ -3,14 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f1ed">
+  <meta name="theme-color" content="#211d1e">
   <title>Phone preview · A Little Audio Archive</title>
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: dark;
       font-family: "DM Sans", "Segoe UI", sans-serif;
-      color: #482b35;
-      background: #f6f1ed;
+      color: #f1e5e8;
+      background: #211d1e;
+      --preview-background: #211d1e;
+      --preview-surface: #302a2b;
+      --preview-text: #f1e5e8;
+      --preview-muted: #c4b0b7;
+      --preview-border: #53444a;
+      --preview-frame: #171416;
     }
 
     * { box-sizing: border-box; }
@@ -30,8 +36,8 @@
       justify-content: space-between;
       gap: 18px;
       padding: 14px 20px;
-      border-bottom: 1px solid #eadfe1;
-      background: rgba(255, 253, 251, 0.92);
+      border-bottom: 1px solid var(--preview-border);
+      background: rgba(48, 42, 43, 0.96);
     }
 
     .toolbar-copy { min-width: 0; }
@@ -43,7 +49,7 @@
 
     .help {
       margin: 4px 0 0;
-      color: #806b70;
+      color: var(--preview-muted);
       font-size: 12px;
       line-height: 1.4;
     }
@@ -56,7 +62,7 @@
     }
 
     label {
-      color: #806b70;
+      color: var(--preview-muted);
       font-size: 12px;
       font-weight: 600;
     }
@@ -64,11 +70,11 @@
     select {
       max-width: min(48vw, 310px);
       padding: 10px 34px 10px 12px;
-      border: 1px solid #d8c8cd;
+      border: 1px solid var(--preview-border);
       border-radius: 10px;
-      color: #482b35;
-      background: #fffdfb;
-      font: 500 13px inherit;
+      color: var(--preview-text);
+      background: var(--preview-surface);
+      font: 500 13px "DM Sans", "Segoe UI", sans-serif;
     }
 
     .preview-stage {
@@ -79,8 +85,8 @@
       place-items: center;
       padding: 20px;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(169, 111, 126, 0.12), transparent 46%),
-        #f1eae7;
+        radial-gradient(ellipse at 50% 0%, rgba(211, 155, 170, 0.09), transparent 46%),
+        var(--preview-background);
     }
 
     .frame-sizer {
@@ -93,10 +99,10 @@
       position: relative;
       flex: 0 0 auto;
       padding: 8px;
-      border: 2px solid #65585d;
+      border: 2px solid var(--preview-border);
       border-radius: 43px;
-      background: #171416;
-      box-shadow: 0 22px 55px rgba(45, 27, 34, 0.24), 0 4px 12px rgba(45, 27, 34, 0.16);
+      background: var(--preview-frame);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.3);
       transform-origin: top left;
     }
 
@@ -104,7 +110,7 @@
       position: relative;
       overflow: hidden;
       border-radius: 33px;
-      background: #211d1e;
+      background: var(--preview-background);
     }
 
     iframe {
@@ -112,7 +118,7 @@
       width: 100%;
       height: 100%;
       border: 0;
-      background: #211d1e;
+      background: var(--preview-background);
     }
 
     .sensor {
@@ -133,7 +139,7 @@
       top: 11px;
       width: 10px;
       height: 10px;
-      border: 2px solid #171416;
+      border: 2px solid var(--preview-frame);
       background: #090909;
     }
 
@@ -143,13 +149,13 @@
       bottom: 12px;
       z-index: 4;
       padding: 7px 10px;
-      border: 1px solid rgba(234, 223, 225, 0.9);
+      border: 1px solid var(--preview-border);
       border-radius: 999px;
-      color: #6e5a62;
-      background: rgba(255, 253, 251, 0.94);
+      color: var(--preview-muted);
+      background: rgba(48, 42, 43, 0.96);
       font-size: 11px;
       font-variant-numeric: tabular-nums;
-      box-shadow: 0 4px 14px rgba(45, 27, 34, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     }
 
     @media (max-width: 620px) {
@@ -175,7 +181,7 @@
   <header class="toolbar">
     <div class="toolbar-copy">
       <h1>Phone preview</h1>
-      <p class="help">Choose a device to preview the archive at its approximate CSS viewport size. Browser chrome, iOS/Android UI, and native audio controls are not fully emulated.</p>
+      <p class="help">Choose a device to preview the archive at its approximate CSS viewport size. Browser chrome and iOS/Android UI are not fully emulated.</p>
     </div>
     <div class="device-picker">
       <label for="device-select">Device</label>
@@ -218,31 +224,33 @@
     const sizer = document.getElementById("frame-sizer");
     const sensor = document.getElementById("sensor");
     const info = document.getElementById("device-info");
+    const FRAME_PADDING = 20;
+    const STAGE_PADDING = 40;
 
     function updatePreview() {
       const device = devices[picker.value];
-      const framePadding = 20;
-      const availableWidth = Math.max(180, stage.clientWidth - 40);
-      const availableHeight = Math.max(300, stage.clientHeight - 40);
+      const frameWidth = device.width + FRAME_PADDING;
+      const frameHeight = device.height + FRAME_PADDING;
+      const availableWidth = Math.max(180, stage.clientWidth - STAGE_PADDING);
+      const availableHeight = Math.max(300, stage.clientHeight - STAGE_PADDING);
       const scale = Math.min(
         1,
-        availableWidth / (device.width + framePadding),
-        availableHeight / (device.height + framePadding),
+        availableWidth / frameWidth,
+        availableHeight / frameHeight,
       );
 
       screen.style.width = `${device.width}px`;
       screen.style.height = `${device.height}px`;
-      frame.style.width = `${device.width + framePadding}px`;
-      frame.style.height = `${device.height + framePadding}px`;
+      frame.style.width = `${frameWidth}px`;
+      frame.style.height = `${frameHeight}px`;
       frame.style.transform = `scale(${scale})`;
-      sizer.style.width = `${(device.width + framePadding) * scale}px`;
-      sizer.style.height = `${(device.height + framePadding) * scale}px`;
+      sizer.style.width = `${frameWidth * scale}px`;
+      sizer.style.height = `${frameHeight * scale}px`;
       sensor.classList.toggle("android", device.kind === "android");
       info.textContent = `${device.name} · ${device.width} × ${device.height} CSS px`;
     }
 
     picker.addEventListener("change", updatePreview);
-    window.addEventListener("resize", updatePreview);
     new ResizeObserver(updatePreview).observe(stage);
     updatePreview();
   </script>
