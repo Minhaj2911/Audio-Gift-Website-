@@ -829,9 +829,18 @@ button span {
   transition: grid-template-rows 0.42s cubic-bezier(0.2, 0.75, 0.25, 1), opacity 0.28s ease;
 }
 
+.recording-month-panel-content {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .recording-list-wrap.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
+  overflow: visible;
+}
+
+.recording-list-wrap.is-open .recording-month-panel-content {
   overflow: visible;
 }
 
@@ -896,6 +905,183 @@ button span {
   animation: timeline-entry-reveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--entry-index, 0) * 70ms);
 }
+
+/* Monthly photo and video carousel */
+.month-photos {
+  margin: 14px 10px 2px 18px;
+  padding: 0 0 12px 20px;
+  border-left: 2px solid var(--border);
+}
+
+.month-photos-heading h3 {
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  font: 600 16px "Playfair Display", Georgia, serif;
+}
+
+.photo-carousel {
+  overflow: hidden;
+  border-radius: 15px;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.photo-carousel:focus-visible {
+  outline: 2px solid var(--dusty-rose);
+  outline-offset: 3px;
+}
+
+.photo-carousel-track {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  transition: transform 0.32s cubic-bezier(0.2, 0.75, 0.25, 1);
+  will-change: transform;
+}
+
+.photo-slide,
+.photo-empty-state {
+  position: relative;
+  flex: 0 0 88%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface-raised);
+}
+
+.photo-slide-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 180px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.photo-slide-open img,
+.photo-slide-open video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-slide-caption {
+  margin: 0;
+  padding: 8px 11px 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.photo-video-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(33,29,30,.66);
+  transform: translate(-50%,-50%);
+}
+
+.photo-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.photo-carousel-arrow {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--burgundy);
+  background: var(--surface-raised);
+}
+
+.photo-carousel-arrow svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.photo-carousel-status {
+  min-width: 42px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-photos.is-empty .photo-carousel {
+  border: 1px dashed var(--border);
+  background: var(--surface-soft);
+}
+
+.photo-empty-state {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.photo-empty-state svg {
+  display: block;
+  width: 100%;
+  height: 140px;
+}
+
+.photo-empty-caption {
+  padding: 8px 10px 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: center;
+}
+
+.photo-viewer {
+  width: min(94vw, 1100px);
+  max-width: none;
+  max-height: 92vh;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  color: var(--text-primary);
+  background: transparent;
+  animation: photo-viewer-enter 0.28s cubic-bezier(.2,.75,.25,1) both;
+}
+
+.photo-viewer::backdrop { background: rgba(12,10,11,.56); backdrop-filter: blur(9px); animation: photo-backdrop-enter .24s ease both; }
+.photo-viewer-content { display: grid; min-height: 0; place-items: center; }
+.photo-viewer-content img,
+.photo-viewer-content video { display: block; max-width: 100%; max-height: 88vh; border-radius: 12px; box-shadow: 0 20px 70px rgba(0,0,0,.38); animation: photo-media-enter .32s cubic-bezier(.2,.75,.25,1) both; }
+.photo-viewer-close { position: absolute; top: -14px; right: -14px; z-index: 2; display: grid; width: 42px; height: 42px; padding: 0; place-items: center; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; color: #fff; background: rgba(48,42,43,.78); box-shadow: 0 5px 20px rgba(0,0,0,.3); font: 600 25px/1 "DM Sans", sans-serif; backdrop-filter: blur(8px); }
+.photo-viewer-nav { position: absolute; top: 50%; z-index: 1; display: grid; width: 42px; height: 42px; padding: 0; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--burgundy); background: var(--surface-raised); font: 30px/1 "DM Sans", sans-serif; transform: translateY(-50%); }
+.photo-viewer-previous { left: 10px; }
+.photo-viewer-next { right: 10px; }
+.photo-viewer-nav[hidden] { display: none; }
+.photo-viewer-nav:hover,
+.photo-viewer-nav:active { transform: translateY(-50%); }
+
+@keyframes photo-viewer-enter { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes photo-media-enter { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+@keyframes photo-backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
 
 @keyframes timeline-entry-reveal {
   from {
@@ -1360,7 +1546,11 @@ button span {
   }
 
   body:has(#gate.hidden) .page-toolbar {
-    top: 38px;
+    top: 32px;
+  }
+
+  .archive-header .flower.small {
+    margin-top: 10px;
   }
 
   .gate-card {
@@ -1380,6 +1570,18 @@ button span {
     margin-left: 10px;
     padding-left: 12px;
   }
+
+  .month-photos {
+    margin: 12px 10px 0 10px;
+    padding: 0 0 10px 12px;
+  }
+
+  .photo-slide { flex-basis: 86%; }
+  .photo-slide-open { height: 150px; }
+  .photo-empty-state svg { height: 112px; }
+  .photo-viewer { width: 96vw; padding: 0; }
+  .photo-viewer-close { top: 8px; right: 8px; }
+  .photo-viewer-nav { width: 38px; height: 38px; }
 
   .recording-list .recording {
     --recording-date-column: 56px;
