@@ -1577,8 +1577,8 @@ button span {
   }
 
   .photo-slide { flex-basis: 86%; }
-  .photo-slide-open { height: 150px; }
-  .photo-empty-state svg { height: 112px; }
+  .photo-slide-open { height: 170px; }
+  .photo-empty-state svg { height: 130px; }
   .photo-viewer { width: 96vw; padding: 0; }
   .photo-viewer-close { top: 8px; right: 8px; }
   .photo-viewer-nav { width: 38px; height: 38px; }
