@@ -5,12 +5,24 @@ const path = require("node:path");
 const ROOT = path.resolve(__dirname, "..");
 const PORT = Number(process.env.PORT || 8000);
 const CONTENT_TYPES = {
+  ".avif": "image/avif",
   ".css": "text/css; charset=utf-8",
+  ".gif": "image/gif",
   ".html": "text/html; charset=utf-8",
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".m4a": "audio/mp4",
+  ".mp3": "audio/mpeg",
+  ".mp4": "video/mp4",
+  ".mov": "video/quicktime",
+  ".ogg": "audio/ogg",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
   ".wav": "audio/wav",
+  ".webm": "audio/webm",
+  ".webp": "image/webp",
 };
 
 function resolveRequestPath(url) {
