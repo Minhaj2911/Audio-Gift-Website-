@@ -1,5 +1,5 @@
 import { createRecordingCard } from "./audio-player.js";
-import { countPhotoMedia, createPhotoCarousel } from "./photo-gallery.js";
+import { countPhotoMedia, createPhotoCarousel } from "./photo-gallery.js?v=20261229-1";
 import { createEmptyMessage, formatCount, getFileName, groupRecordingsByMonth } from "./archive-utils.js";
 import { makeZip } from "./zip-download.js";
 

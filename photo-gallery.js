@@ -46,8 +46,10 @@ function setMediaLoadingState(host, media, file, isVideo) {
   };
   media.addEventListener(isVideo ? "loadeddata" : "load", onLoaded, { once: true });
   media.addEventListener("error", onError, { once: true });
-  if (isVideo) media.load();
-  else {
+  if (isVideo) {
+    media.src = file;
+    media.load();
+  } else {
     media.removeAttribute("src");
     media.src = file;
   }
