@@ -441,6 +441,24 @@ body:has(#gate.hidden) .appearance-control-label {
   animation: login-card-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Password screen: toolbar clear of the phone's top edge, card centred below it */
+.page-shell:has(#gate:not(.hidden)) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: 108px;
+  padding-bottom: 48px;
+}
+
+.page-shell:has(#gate:not(.hidden)) .page-toolbar {
+  top: max(48px, env(safe-area-inset-top));
+}
+
+.page-shell:has(#gate:not(.hidden)) .gate-card {
+  margin: auto;
+}
+
 @keyframes login-card-enter {
   from {
     opacity: 0;
